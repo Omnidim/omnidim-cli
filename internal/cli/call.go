@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -195,7 +197,12 @@ func (a *app) printCall(record map[string]any) error {
 		return a.printJSON(record)
 	}
 	id := scalar(record["id"])
-	fmt.Fprintf(a.Out, "Call %s: %s, %s\n", id, safe(scalar(record["call_status"])), safe(scalar(record["call_duration"])))
+	result := safe(scalar(record["call_status"]))
+	if seconds, err := strconv.ParseFloat(scalar(record["total_call_duration_seconds"]), 64); err == nil {
+		whole := int(math.Round(seconds))
+		result += fmt.Sprintf(", %d:%02d", whole/60, whole%60)
+	}
+	fmt.Fprintf(a.Out, "Call %s: %s\n", id, result)
 	if text := transcript(safe(scalar(record["call_conversation"]))); text != "" && text != "no" {
 		fmt.Fprintf(a.Out, "\n%s\n", speakers.Replace("\n" + strings.TrimSpace(text))[1:])
 	}

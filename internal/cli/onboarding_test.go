@@ -255,3 +255,18 @@ func TestALinkToAMissingConfigStaysALink(t *testing.T) {
 		t.Fatalf("link %v, file %s", info.Mode(), raw)
 	}
 }
+
+func TestACallShowsHowLongItLasted(t *testing.T) {
+	for seconds, want := range map[string]string{"18.0": "completed, 0:18\n", "87": "completed, 1:27\n", "60": "completed, 1:00\n", "null": "completed\n"} {
+		r := newRig(t)
+		r.answer = func(got received) (int, string) {
+			if got.Method == "POST" {
+				return 200, `{"requestId":55}`
+			}
+			return 200, `{"call_log_data":[{"id":2,"call_request_id":{"id":55},"call_status":"completed","call_duration":"0.00:18.00","total_call_duration_seconds":` + seconds + `}]}`
+		}
+		if _, out, _ := r.run("call", "+15551234567", "--agent-id", "9"); !strings.Contains(out, want) {
+			t.Errorf("%s seconds: %q", seconds, out)
+		}
+	}
+}
