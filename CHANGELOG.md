@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/Omnidim/omnidim-cli/compare/v0.1.1...v0.2.0) (2026-12-25)
+
+
+### Added
+
+* show the download as the logo lighting up ([#12](https://github.com/Omnidim/omnidim-cli/issues/12)) ([a570b36](https://github.com/Omnidim/omnidim-cli/commit/a570b36cfd32be35d96cf9b86bcdf08690a2351c))
+
+
+### Fixed
+
+* let setup sign in when OMNIDIM_API_KEY holds an old key ([#13](https://github.com/Omnidim/omnidim-cli/issues/13)) ([dde3c9c](https://github.com/Omnidim/omnidim-cli/commit/dde3c9cd0241f457f76a5138a15654349f15f78c))
+
 ## [0.1.1](https://github.com/Omnidim/omnidim-cli/compare/v0.1.0...v0.1.1) (2026-12-25)
 
 
