@@ -51,9 +51,23 @@ main() {
     rm -f "$folder/.omnidim.new"
     fail "The downloaded program does not run on this computer. Nothing was installed."
   }
+  upgrade=no
+  if [ -x "$folder/omnidim" ] || command -v omnidim >/dev/null 2>&1; then
+    if signed_in || [ -n "${OMNIDIM_API_KEY:-}" ]; then upgrade=yes; fi
+  fi
   mv -f "$folder/.omnidim.new" "$folder/omnidim"
 
   say "Installed $installed in $(short "$folder")"
+  next="omnidim setup"
+  if [ "$upgrade" = yes ]; then
+    next=""
+  elif can_ask; then
+    next=""
+    say ""
+    trap : INT
+    [ "$look" != logo ] || export OMNIDIM_LOGO_SHOWN=1
+    "$folder/omnidim" setup </dev/tty || signed_in || next="omnidim setup"
+  fi
   case ":$PATH:" in
     *":$folder:"*) ;;
     *)
@@ -67,8 +81,18 @@ main() {
       esac
       ;;
   esac
-  say ""
-  say "Next: omnidim setup"
+  [ -z "$next" ] || {
+    say ""
+    say "Next: $next"
+  }
+}
+
+signed_in() {
+  [ -s "$HOME/.config/omnidim/credentials" ]
+}
+
+can_ask() {
+  [ "$look" != plain ] && [ -t 2 ] && [ -z "${CI:-}${SUDO_USER:-}${OMNIDIM_NO_SETUP:-}" ] && (: </dev/tty) 2>/dev/null
 }
 
 say() {
