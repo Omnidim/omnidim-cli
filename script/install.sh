@@ -50,11 +50,11 @@ main() {
 
   echo "Installed $installed in $folder"
   case ":$PATH:" in
-    *":$folder:"*) echo "Next: omnidim login" ;;
+    *":$folder:"*) echo "Next: omnidim setup" ;;
     *)
       echo "Add it to your PATH, then open a new terminal:"
       echo "  export PATH=\"$folder:\$PATH\""
-      echo "Next: omnidim login"
+      echo "Next: omnidim setup"
       ;;
   esac
 }

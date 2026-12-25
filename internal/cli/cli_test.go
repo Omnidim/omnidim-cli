@@ -50,12 +50,14 @@ func newRig(t *testing.T) *rig {
 	return r
 }
 
+func noRawInput() (func(), error) { return func() {}, nil }
+
 func (r *rig) run(args ...string) (code int, out, errs string) {
 	r.t.Helper()
 	var stdout, stderr bytes.Buffer
 	code = Run(context.Background(), args, Streams{
 		In: strings.NewReader(r.input), Out: &stdout, Err: &stderr, Interactive: r.person,
-		ReadSecret: func() (string, error) { return strings.TrimSpace(r.input), nil },
+		RawInput: noRawInput,
 	})
 	return code, stdout.String(), stderr.String()
 }
@@ -123,7 +125,7 @@ func TestACallIsPlacedOnceAndShowsItsTranscript(t *testing.T) {
 		return 200, `{"call_log_data":[{"id":2,"call_request_id":{"id":55},"call_status":"completed","call_duration":"0:12","call_conversation":"LLM: Hello<br/>User: Hi"}]}`
 	}
 	code, out, errs := r.run("call", "+15551234567", "--agent-id", "9")
-	if code != 0 || !strings.Contains(out, "LLM: Hello\nUser: Hi") || strings.Contains(out, "someone else") {
+	if code != 0 || !strings.Contains(out, "Agent   Hello\nPerson  Hi") || strings.Contains(out, "someone else") {
 		t.Fatalf("exit %d\n%s\n%s", code, out, errs)
 	}
 	if want := `{"agent_id":9,"to_number":"+15551234567"}`; r.requests[0].Body != want {
@@ -276,7 +278,7 @@ func TestCursorSetupKeepsOtherServers(t *testing.T) {
 	path := filepath.Join(os.Getenv("HOME"), ".cursor", "mcp.json")
 	os.MkdirAll(filepath.Dir(path), 0o755)
 	os.WriteFile(path, []byte(`{"mcpServers":{"other":{"url":"https://example.com"}}}`), 0o600)
-	if err := addServer(path); err != nil {
+	if err := cursorAt(path).add(); err != nil {
 		t.Fatal(err)
 	}
 	raw, _ := os.ReadFile(path)
@@ -284,7 +286,7 @@ func TestCursorSetupKeepsOtherServers(t *testing.T) {
 		t.Fatalf("wrote %s", raw)
 	}
 	os.WriteFile(path, []byte(`{ // comment`), 0o600)
-	if err := addServer(path); err == nil {
+	if err := cursorAt(path).add(); err == nil {
 		t.Fatal("overwrote a file it could not read")
 	}
 }
@@ -304,4 +306,8 @@ func TestAnUploadSendsTheFile(t *testing.T) {
 	if !strings.Contains(last.Body, "%PDF") || !strings.Contains(last.Body, `filename="a.pdf"`) || !strings.HasSuffix(strings.TrimSpace(last.Body), "--") {
 		t.Fatalf("sent %q", last.Body)
 	}
+}
+
+func cursorAt(path string) serverConfig {
+	return serverConfig{path, "mcpServers", map[string]any{"url": mcpURL}}
 }

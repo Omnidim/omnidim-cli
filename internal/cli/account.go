@@ -64,24 +64,9 @@ func (a *app) login() *cobra.Command {
 		Long: "Sign in with an API key. Get one at " + keyPage + ".\n\nIn a script, pipe the key in, or set " + credentials.EnvironmentVariable + " instead.",
 		Args: noValues,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			value, err := a.readKey(cmd.Context())
+			found, err := a.signIn(cmd.Context())
 			if err != nil {
 				return err
-			}
-			client, err := api.New(value)
-			if err != nil {
-				return err
-			}
-			found, err := a.checkKey(cmd.Context(), client)
-			if err != nil {
-				failure := *exit.From(err)
-				if failure.Code == exit.NotSignedIn {
-					failure.Message, failure.Hint = "that API key was not accepted. Nothing was saved.", "Copy the key again from "+keyPage+"."
-				}
-				return &failure
-			}
-			if _, err := credentials.Save(value); err != nil {
-				return fmt.Errorf("save the sign-in: %w", err)
 			}
 			if a.json {
 				return a.printJSON(map[string]any{"signed_in": true, "organization": found.Organization.Name})
@@ -90,10 +75,48 @@ func (a *app) login() *cobra.Command {
 			if _, ok := credentials.Environment(); ok {
 				a.note("Note: %s is also set, and it is used first. Unset it to use this sign-in.", credentials.EnvironmentVariable)
 			}
-			a.note("Next: omnidim agents list")
+			a.note("Next: omnidim setup agent")
 			return nil
 		},
 	}
+}
+
+const keyTries = 3
+
+func (a *app) signIn(ctx context.Context) (account, error) {
+	if a.Interactive {
+		a.note("Get your key at %s", keyPage)
+	}
+	for try := 1; ; try++ {
+		found, err := a.tryKey(ctx)
+		if err == nil || !a.Interactive || try == keyTries || exit.From(err).Code != exit.NotSignedIn {
+			return found, err
+		}
+		a.note("That key was not accepted. Copy it again and paste it here.")
+	}
+}
+
+func (a *app) tryKey(ctx context.Context) (account, error) {
+	value, err := a.readKey(ctx)
+	if err != nil {
+		return account{}, err
+	}
+	client, err := api.New(value)
+	if err != nil {
+		return account{}, err
+	}
+	found, err := a.checkKey(ctx, client)
+	if err != nil {
+		failure := *exit.From(err)
+		if failure.Code == exit.NotSignedIn {
+			failure.Message, failure.Hint = "that API key was not accepted. Nothing was saved.", "Copy the key again from "+keyPage+"."
+		}
+		return found, &failure
+	}
+	if _, err := credentials.Save(value); err != nil {
+		return found, fmt.Errorf("save the sign-in: %w", err)
+	}
+	return found, nil
 }
 
 func toOrganization(found account) string {
@@ -107,21 +130,13 @@ func (a *app) readKey(ctx context.Context) (string, error) {
 	var value string
 	var err error
 	if a.Interactive {
-		a.note("Get your API key at %s", keyPage)
-		fmt.Fprint(a.Err, "API key (hidden as you type): ")
-		value, err = orStopped(ctx, a.ReadSecret)
-		a.note("")
-		if ctx.Err() != nil {
-			if a.RestoreTerminal != nil {
-				a.RestoreTerminal()
-			}
-			return "", exit.Stopped()
-		}
+		fmt.Fprint(a.Err, "API key: ")
+		value, err = a.typeKey(ctx)
 	} else {
 		value, err = a.readLine()
-		if ctx.Err() != nil {
-			return "", err
-		}
+	}
+	if ctx.Err() != nil || (a.Interactive && err != nil && exit.From(err).Code == exit.Interrupted) {
+		return "", exit.Stopped()
 	}
 	value = strings.TrimSpace(value)
 	if err != nil || value == "" {

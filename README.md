@@ -48,7 +48,7 @@ omnidim bulk-calls create --help
 | Send text from a file | `--flag @notes.txt` |
 | Send a file as Base64 | `--file fileb://guide.pdf` |
 | Start a campaign from a spreadsheet | `--contact-list @people.csv` |
-| Connect Claude Code, Codex or Cursor | `omnidim setup agent` |
+| Connect your coding agents | `omnidim setup agent` |
 
 | Exit code | Meaning |
 |---|---|

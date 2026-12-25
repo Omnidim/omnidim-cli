@@ -83,6 +83,19 @@ func (a *app) call() *cobra.Command {
 	return command
 }
 
+type bot struct {
+	ID   json.Number `json:"id"`
+	Name string      `json:"name"`
+}
+
+func (a *app) fetchBots(ctx context.Context, client *api.Client) ([]bot, error) {
+	var found struct {
+		Bots []bot `json:"bots"`
+	}
+	err := a.fetch(ctx, client, "listAgents", url.Values{"pagesize": {"20"}}, &found)
+	return found.Bots, err
+}
+
 func (a *app) chooseAgent(ctx context.Context) (string, error) {
 	if !a.Interactive || a.dryRun {
 		return "", exit.Input("missing --agent-id", "See your agents with `omnidim agents list`.")
@@ -91,24 +104,19 @@ func (a *app) chooseAgent(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var found struct {
-		Bots []struct {
-			ID   json.Number `json:"id"`
-			Name string      `json:"name"`
-		} `json:"bots"`
-	}
-	if err := a.fetch(ctx, client, "listAgents", url.Values{"pagesize": {"20"}}, &found); err != nil {
+	bots, err := a.fetchBots(ctx, client)
+	if err != nil {
 		return "", err
 	}
-	if len(found.Bots) == 0 {
+	if len(bots) == 0 {
 		return "", exit.Input("you have no agents yet", "Create one with `omnidim agents create --help`, or at https://omnidim.io.")
 	}
-	ids := make([]string, len(found.Bots))
-	for i, bot := range found.Bots {
+	ids := make([]string, len(bots))
+	for i, bot := range bots {
 		ids[i] = bot.ID.String()
-		a.note("  %s  %s", ids[i], safe(bot.Name))
+		a.note("%s  %s", ids[i], safe(bot.Name))
 	}
-	answer, err := a.ask("Agent id: ")
+	answer, err := a.ask("Which agent should call? Id: ")
 	if err != nil {
 		return "", err
 	}
@@ -124,7 +132,7 @@ func (a *app) waitForCall(ctx context.Context, number, requestID string, timeout
 		return err
 	}
 	op, _ := a.catalog.Find("listCallLogs")
-	a.note("Call placed (request %s). Waiting for it to end. Ctrl+C stops waiting, not the call.", requestID)
+	a.note("Calling %s. Ctrl+C stops waiting, not the call.", safe(number))
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	for {
@@ -180,6 +188,8 @@ func hasEnded(status any) bool {
 	return isText && !slices.Contains(stillGoing, text)
 }
 
+var speakers = strings.NewReplacer("\nLLM: ", "\nAgent   ", "\nUser: ", "\nPerson  ", "\nuser: ", "\nPerson  ")
+
 func (a *app) printCall(record map[string]any) error {
 	if a.json {
 		return a.printJSON(record)
@@ -187,8 +197,8 @@ func (a *app) printCall(record map[string]any) error {
 	id := scalar(record["id"])
 	fmt.Fprintf(a.Out, "Call %s: %s, %s\n", id, safe(scalar(record["call_status"])), safe(scalar(record["call_duration"])))
 	if text := transcript(safe(scalar(record["call_conversation"]))); text != "" && text != "no" {
-		fmt.Fprintf(a.Out, "\n%s\n", strings.TrimSpace(text))
+		fmt.Fprintf(a.Out, "\n%s\n", speakers.Replace("\n" + strings.TrimSpace(text))[1:])
 	}
-	a.note("\nEverything about this call: omnidim calls get-log %s", id)
+	a.note("\nMore: omnidim calls get-log %s", id)
 	return nil
 }

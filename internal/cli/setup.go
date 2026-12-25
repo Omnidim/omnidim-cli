@@ -1,160 +1,306 @@
 package cli
 
 import (
-	"encoding/json"
+	"context"
 	"errors"
 	"fmt"
-	"io/fs"
-	"os"
-	"os/exec"
-	"path/filepath"
+	"io"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	"github.com/Omnidim/omnidim-cli/internal/api"
+	"github.com/Omnidim/omnidim-cli/internal/credentials"
 	"github.com/Omnidim/omnidim-cli/internal/exit"
 )
 
-const mcpURL = "https://mcp.omnidim.io/mcp"
-
-type codingAgent struct {
-	id, name string
-	found    func() bool
-	install  func() error
+func (a *app) setup() *cobra.Command {
+	command := &cobra.Command{
+		Use: "setup", Short: "Sign in, connect your coding agents and make a first call",
+		Args: unknownSubcommand, RunE: a.guide,
+	}
+	command.AddCommand(a.setupAgent())
+	return command
 }
 
-func codingAgents() []codingAgent {
-	home, _ := os.UserHomeDir()
-	cursor := filepath.Join(home, ".cursor")
-	return []codingAgent{
-		{"claude", "Claude Code", onPath("claude"), func() error {
-			if err := runTool("claude", "plugin", "marketplace", "add", "Omnidim/skills"); err != nil {
-				return err
-			}
-			return runTool("claude", "plugin", "install", "omnidim@omnidim")
-		}},
-		{"codex", "Codex", onPath("codex"), func() error { return runTool("codex", "mcp", "add", "omnidim", "--url", mcpURL) }},
-		{"cursor", "Cursor", func() bool { _, err := os.Stat(cursor); return err == nil }, func() error {
-			return addServer(filepath.Join(cursor, "mcp.json"))
-		}},
+func (a *app) guide(cmd *cobra.Command, _ []string) error {
+	if !a.Interactive {
+		return exit.Input("setup asks questions, so it needs a terminal", "In a script, set "+credentials.EnvironmentVariable+" and run `omnidim setup agent <name>`.")
+	}
+	if a.dryRun {
+		return exit.Input("setup cannot do a dry run", "See what it would add with `omnidim setup agent --dry-run`.")
+	}
+	ctx := cmd.Context()
+	a.printLogo()
+	for _, step := range []struct {
+		title string
+		run   func(context.Context) error
+	}{{"Sign in", a.signInStep}, {"Coding agents", a.agentStep}, {"First call", a.firstCallStep}} {
+		a.note("  %s", a.teal(step.title))
+		if err := a.indented(func() error { return step.run(ctx) }); err != nil {
+			return err
+		}
+		a.note("")
+	}
+	return nil
+}
+
+type indenter struct {
+	to        io.Writer
+	lineStart bool
+}
+
+func (w *indenter) Write(text []byte) (int, error) {
+	var out strings.Builder
+	for _, char := range string(text) {
+		if w.lineStart && char != '\n' {
+			out.WriteString("    ")
+		}
+		out.WriteRune(char)
+		w.lineStart = char == '\n'
+	}
+	_, err := io.WriteString(w.to, out.String())
+	return len(text), err
+}
+
+func (a *app) indented(run func() error) error {
+	out, errs := a.Out, a.Err
+	defer func() { a.Out, a.Err = out, errs }()
+	shared := &indenter{to: errs, lineStart: true}
+	a.Out, a.Err = shared, shared
+	return run()
+}
+
+func (a *app) signInStep(ctx context.Context) error {
+	if key, ok, _ := credentials.Current(); ok {
+		client, err := api.New(key.Value)
+		if err != nil {
+			return err
+		}
+		found, err := a.checkKey(ctx, client)
+		if err == nil {
+			a.note("Signed in%s", toOrganization(found))
+			return nil
+		}
+		if exit.From(err).Code != exit.NotSignedIn {
+			return err
+		}
+		if key.Source == credentials.FromEnvironment {
+			return &exit.Error{Code: exit.NotSignedIn, Message: "the key in " + credentials.EnvironmentVariable + " was not accepted", Hint: "Unset it, then run `omnidim setup` again."}
+		}
+		a.note("Your saved key no longer works.")
+	}
+	found, err := a.signIn(ctx)
+	if err != nil {
+		return err
+	}
+	a.note("Signed in%s", toOrganization(found))
+	return nil
+}
+
+func (a *app) agentStep(ctx context.Context) error {
+	found := foundAgents()
+	if len(found) == 0 {
+		a.note("None found on this computer")
+		return nil
+	}
+	names := make([]string, len(found))
+	for i, agent := range found {
+		names[i] = agent.name
+	}
+	a.note("%s", wrap(strings.Join(names, ", "), min(a.Width, 80)-4))
+	yes, err := a.confirm("Add OmniDimension to them? [Y/n] ")
+	if err != nil || !yes {
+		return err
+	}
+	a.note("Adding, up to a minute...")
+	results, failed := a.addTo(ctx, found)
+	if ctx.Err() != nil {
+		return exit.Stopped()
+	}
+	for _, problem := range failed {
+		a.note("%s", problem)
+	}
+	if ready := len(results) - len(failed); ready > 0 {
+		a.note("Ready in %d. How to sign in to each: omnidim setup agent", ready)
+	}
+	return nil
+}
+
+func wrap(text string, width int) string {
+	var lines []string
+	line := ""
+	for _, part := range strings.SplitAfter(text, ", ") {
+		if line != "" && len(line)+len(strings.TrimSpace(part)) > width {
+			lines = append(lines, strings.TrimSpace(line))
+			line = ""
+		}
+		line += part
+	}
+	return strings.Join(append(lines, line), "\n")
+}
+
+var phoneNumber = regexp.MustCompile(`^\+[1-9][0-9]{7,14}$`)
+
+func (a *app) firstCallStep(ctx context.Context) error {
+	client, err := a.client()
+	if err != nil {
+		return err
+	}
+	bots, err := a.fetchBots(ctx, client)
+	if err != nil {
+		return err
+	}
+	if len(bots) == 0 {
+		a.note("You have no agents yet. Make one at https://omnidim.io, then run omnidim call.")
+		return nil
+	}
+	number, err := a.askNumber()
+	if err != nil {
+		return err
+	}
+	if number == "" {
+		a.note("Later: omnidim call <your number>")
+		return nil
+	}
+	call := a.call()
+	call.SetContext(ctx)
+	return call.RunE(call, []string{number})
+}
+
+func (a *app) askNumber() (string, error) {
+	for {
+		answer, err := a.ask("Your number, for a real paid call (Enter to skip): ")
+		if err != nil || answer == "" {
+			return "", err
+		}
+		number := strings.NewReplacer(" ", "", "-", "", "(", "", ")", "").Replace(answer)
+		if phoneNumber.MatchString(number) {
+			return number, nil
+		}
+		a.note("Start with + and the country code, such as +15551234567.")
 	}
 }
 
-func (a *app) setup() *cobra.Command {
-	parent := &cobra.Command{Use: "setup", Short: "Connect your coding agent to OmniDimension", Args: unknownSubcommand, RunE: showHelp}
-	parent.AddCommand(&cobra.Command{
-		Use: "agent [claude|codex|cursor]", Short: "Add OmniDimension to Claude Code, Codex or Cursor",
+func (a *app) confirm(question string) (bool, error) {
+	answer, err := a.ask(question)
+	if err != nil {
+		return false, err
+	}
+	return answer == "" || strings.EqualFold(answer, "y") || strings.EqualFold(answer, "yes"), nil
+}
+
+func (a *app) setupAgent() *cobra.Command {
+	var ids []string
+	about := "Add OmniDimension's skills and tools to your coding agents. With no name, every one found here is set up.\n"
+	for _, agent := range codingAgents() {
+		ids = append(ids, agent.id)
+		about += fmt.Sprintf("\n  %-10s %s", agent.id, agent.name)
+	}
+	return &cobra.Command{
+		Use: "agent [name]", Short: "Add OmniDimension to your coding agents", Long: about, ValidArgs: ids,
 		Args: func(_ *cobra.Command, args []string) error {
 			if len(args) > 1 {
 				return exit.Input("name one coding agent, or none for every one found", "")
 			}
 			return nil
 		},
-		RunE: func(_ *cobra.Command, args []string) error {
-			var chosen []codingAgent
-			for _, agent := range codingAgents() {
-				if (len(args) == 1 && args[0] == agent.id) || (len(args) == 0 && agent.found()) {
-					chosen = append(chosen, agent)
+		RunE: func(cmd *cobra.Command, args []string) error {
+			chosen := foundAgents()
+			if len(args) == 1 {
+				chosen = nil
+				for _, agent := range codingAgents() {
+					if agent.id == args[0] {
+						chosen = []codingAgent{agent}
+					}
 				}
-			}
-			if len(chosen) == 0 && len(args) == 1 {
-				return exit.Input(fmt.Sprintf("unknown coding agent %q", args[0]), "Use claude, codex or cursor.")
+				if chosen == nil {
+					return exit.Input(fmt.Sprintf("unknown coding agent %q", args[0]), "Use one of: "+strings.Join(ids, ", ")+".")
+				}
 			}
 			if len(chosen) == 0 {
-				return exit.Input("no coding agent found on this computer", "Install Claude Code, Codex or Cursor first.")
+				return exit.Input("no coding agent found on this computer", "For any agent that reads the shared skills folder, run `omnidim setup agent skills`.")
 			}
-			results := map[string]string{}
-			var failed []string
-			for _, agent := range chosen {
-				if a.dryRun {
-					results[agent.id] = "would add"
-					a.note("Would add OmniDimension to %s", agent.name)
-					continue
-				}
-				err := agent.install()
-				if errors.Is(err, errAlreadyThere) {
-					results[agent.id] = err.Error()
-					a.note("%s already has an omnidim server, so it was left as it is. To replace it, remove it there and run this again.", agent.name)
-					continue
-				}
-				if err != nil {
-					results[agent.id] = err.Error()
-					failed = append(failed, agent.name+": "+err.Error())
-					continue
-				}
-				results[agent.id] = "added"
-				a.note("Added OmniDimension to %s. Restart it, then sign in when it asks.", agent.name)
+			if !a.dryRun {
+				a.note("Adding, up to a minute...")
+			}
+			results, failed := a.addTo(cmd.Context(), chosen)
+			if cmd.Context().Err() == nil && !a.dryRun {
+				a.printSignIn(chosen, results)
 			}
 			if a.json {
 				if err := a.printJSON(results); err != nil {
 					return err
 				}
 			}
+			if cmd.Context().Err() != nil {
+				return exit.Stopped()
+			}
 			if len(failed) > 0 {
 				return errors.New(strings.Join(failed, "\n"))
 			}
 			return nil
 		},
-	})
-	return parent
+	}
 }
 
-func onPath(name string) func() bool {
-	return func() bool { _, err := exec.LookPath(name); return err == nil }
+func foundAgents() []codingAgent {
+	var found []codingAgent
+	for _, agent := range codingAgents() {
+		if !agent.onlyByName && agent.found() {
+			found = append(found, agent)
+		}
+	}
+	return found
 }
 
-func runTool(name string, args ...string) error {
-	output, err := exec.Command(name, args...).CombinedOutput()
-	if err == nil {
-		return nil
+func (a *app) addTo(ctx context.Context, agents []codingAgent) (map[string]string, []string) {
+	type outcome struct {
+		agent codingAgent
+		err   error
 	}
-	detail := strings.TrimSpace(string(output))
-	if detail == "" {
-		detail = err.Error()
+	results := map[string]string{}
+	var failed []string
+	if a.dryRun {
+		for _, agent := range agents {
+			results[agent.id] = "would add"
+			a.note("Would add it to %s", agent.name)
+		}
+		return results, nil
 	}
-	return fmt.Errorf("`%s %s` failed: %s", name, strings.Join(args, " "), safe(shorten(detail, 300)))
+	finished := make(chan outcome, len(agents))
+	for _, agent := range agents {
+		go func() { finished <- outcome{agent, agent.install(ctx)} }()
+	}
+	for range agents {
+		done := <-finished
+		switch {
+		case done.err == nil:
+			results[done.agent.id] = "added"
+		case errors.Is(done.err, errAlreadyThere):
+			results[done.agent.id] = done.err.Error()
+		default:
+			results[done.agent.id] = done.err.Error()
+			failed = append(failed, done.agent.name+": "+done.err.Error())
+		}
+	}
+	slices.Sort(failed)
+	return results, failed
 }
 
-var errAlreadyThere = errors.New("already there")
-
-func addServer(path string) error {
-	config := map[string]any{}
-	mode := fs.FileMode(0o600)
-	raw, err := os.ReadFile(path)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	if len(strings.TrimSpace(string(raw))) > 0 {
-		if err := json.Unmarshal(raw, &config); err != nil {
-			return fmt.Errorf("%s is not valid JSON, so it was left as it is: %w", path, err)
-		}
-		if info, err := os.Stat(path); err == nil {
-			mode = info.Mode().Perm()
+func (a *app) printSignIn(agents []codingAgent, results map[string]string) {
+	a.note("Sign in once in each:")
+	for _, agent := range agents {
+		name := a.teal(fmt.Sprintf("%-14s", agent.name))
+		switch results[agent.id] {
+		case "added":
+			a.note("  %s %s", name, agent.signIn)
+		case errAlreadyThere.Error():
+			a.note("  %s %s (no change)", name, agent.signIn)
 		}
 	}
-	if config == nil {
-		config = map[string]any{}
-	}
-	servers, ok := config["mcpServers"].(map[string]any)
-	if !ok {
-		if config["mcpServers"] != nil {
-			return fmt.Errorf("%s has an unexpected mcpServers value, so it was left as it is", path)
-		}
-		servers = map[string]any{}
-	}
-	if _, exists := servers["omnidim"]; exists {
-		return errAlreadyThere
-	}
-	servers["omnidim"] = map[string]any{"url": mcpURL}
-	config["mcpServers"] = servers
-	updated, err := json.MarshalIndent(config, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(path, append(updated, '\n'), mode)
 }
 
 func (a *app) commands() *cobra.Command {

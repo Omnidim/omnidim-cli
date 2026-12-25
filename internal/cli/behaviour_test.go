@@ -93,10 +93,7 @@ func TestWaitingStopsOnAnErrorThatWillNotPass(t *testing.T) {
 }
 
 func runWithContext(ctx context.Context, in io.Reader, args ...string) int {
-	return Run(ctx, args, Streams{In: in, Out: io.Discard, Err: io.Discard, Interactive: true, ReadSecret: func() (string, error) {
-		raw, err := io.ReadAll(in)
-		return string(raw), err
-	}})
+	return Run(ctx, args, Streams{In: in, Out: io.Discard, Err: io.Discard, Interactive: true, RawInput: noRawInput})
 }
 
 func TestCtrlCStopsAtOnce(t *testing.T) {
@@ -172,7 +169,7 @@ func TestCursorSetupLeavesAnExistingServerAlone(t *testing.T) {
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if err := addServer(path); errors.Is(err, errAlreadyThere) != unchanged || (err != nil && !unchanged) {
+		if err := cursorAt(path).add(); errors.Is(err, errAlreadyThere) != unchanged || (err != nil && !unchanged) {
 			t.Fatal(err)
 		}
 		if raw, _ := os.ReadFile(path); bytes.Equal(raw, []byte(content)) != unchanged {
@@ -260,7 +257,7 @@ func TestSetupSaysWhenCursorAlreadyHasAServer(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, _, errs := r.run("setup", "agent", "cursor")
-	if code != 0 || strings.Contains(errs, "Added") || !strings.Contains(errs, "already has") {
+	if code != 0 || strings.Contains(errs, "Added") || !strings.Contains(errs, "no change") {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
 }

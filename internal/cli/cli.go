@@ -21,27 +21,30 @@ import (
 )
 
 type Streams struct {
-	In              io.Reader
-	Out             io.Writer
-	Err             io.Writer
-	Interactive     bool
-	ReadSecret      func() (string, error)
-	RestoreTerminal func()
+	In          io.Reader
+	Out         io.Writer
+	Err         io.Writer
+	Interactive bool
+	RawInput    func() (func(), error)
+	Width       int
+	Colour      bool
 }
 
 func SystemStreams() Streams {
-	before, _ := term.GetState(int(os.Stdin.Fd()))
+	width := 0
+	if term.IsTerminal(int(os.Stdout.Fd())) {
+		width, _, _ = term.GetSize(int(os.Stdout.Fd()))
+	}
 	return Streams{
+		Width: width, Colour: width > 0 && term.IsTerminal(int(os.Stderr.Fd())) && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" && turnOnColour(os.Stderr),
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
 		Interactive: term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())),
-		ReadSecret: func() (string, error) {
-			raw, err := term.ReadPassword(int(os.Stdin.Fd()))
-			return string(raw), err
-		},
-		RestoreTerminal: func() {
-			if before != nil {
-				_ = term.Restore(int(os.Stdin.Fd()), before)
+		RawInput: func() (func(), error) {
+			before, err := term.MakeRaw(int(os.Stdin.Fd()))
+			if err != nil {
+				return nil, err
 			}
+			return func() { _ = term.Restore(int(os.Stdin.Fd()), before) }, nil
 		},
 	}
 }
@@ -106,12 +109,12 @@ func (a *app) root() (*cobra.Command, error) {
 		Use:   "omnidim",
 		Short: "Build voice AI agents and make phone calls from your terminal",
 		Long: "Build voice AI agents and make phone calls from your terminal.\n\n" +
-			"Start here:\n  omnidim login\n  omnidim agents list\n  omnidim call +15551234567 --agent-id 123",
+			"Start here:\n  omnidim setup\n  omnidim agents list\n  omnidim call +15551234567 --agent-id 123",
 		Version:       version.Version,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		Args:          unknownSubcommand,
-		RunE:          showHelp,
+		RunE:          a.welcome,
 	}
 	root.SetVersionTemplate("omnidim {{.Version}}\n")
 	root.SetFlagErrorFunc(func(cmd *cobra.Command, err error) error {
@@ -153,7 +156,11 @@ func (a *app) client() (*api.Client, error) {
 
 func (a *app) ask(question string) (string, error) {
 	fmt.Fprint(a.Err, question)
-	return a.readLine()
+	answer, err := a.readLine()
+	if w, ok := a.Err.(*indenter); ok {
+		w.lineStart = true
+	}
+	return answer, err
 }
 
 func (a *app) readLine() (string, error) {
