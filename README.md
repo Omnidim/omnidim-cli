@@ -12,13 +12,13 @@ Build voice AI agents and make phone calls from your terminal.
 
    On Windows, download the zip from [releases](https://github.com/Omnidim/omnidim-cli/releases). With Go installed, run `go install github.com/Omnidim/omnidim-cli/cmd/omnidim@latest`.
 
-2. Sign in with a key from [API management](https://omnidim.io/api-management):
+2. Set it up. This signs you in with a key from [API management](https://omnidim.io/api-management), connects your coding agents, and offers a first call to your own phone:
 
    ```bash
-   omnidim login
+   omnidim setup
    ```
 
-3. Find an agent, then call someone. The transcript appears when the call ends:
+3. Call someone. The transcript appears when the call ends:
 
    ```bash
    omnidim agents list
