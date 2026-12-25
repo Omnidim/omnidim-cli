@@ -4,4 +4,4 @@ package cli
 
 import "os"
 
-func hideTyping(*os.File) func() { return func() {} }
+func hideTypingInForeground(*os.File) func() { return func() {} }

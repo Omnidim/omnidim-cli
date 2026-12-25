@@ -40,7 +40,7 @@ func SystemStreams() Streams {
 		Width: width, Colour: width > 0 && term.IsTerminal(int(os.Stderr.Fd())) && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb" && turnOnColour(os.Stderr),
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
 		Interactive: term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())),
-		HideTyping:  func() func() { return hideTyping(os.Stdin) },
+		HideTyping:  func() func() { return hideTypingInForeground(os.Stdin) },
 		RawInput: func() (func(), error) {
 			before, err := term.MakeRaw(int(os.Stdin.Fd()))
 			if err != nil {
