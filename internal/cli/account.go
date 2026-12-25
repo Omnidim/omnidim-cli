@@ -3,7 +3,9 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"runtime"
@@ -301,6 +303,9 @@ func (a *app) showLogout() error {
 		return err
 	}
 	_, err = os.Stat(path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
 	saved := err == nil
 	if a.json {
 		return a.printJSON(map[string]any{"would_remove": saved})

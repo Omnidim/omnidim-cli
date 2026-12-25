@@ -261,6 +261,22 @@ func TestADryRunShowsThatLogoutRemovesAnEmptyFile(t *testing.T) {
 	}
 }
 
+func TestADryRunOfLogoutFailsWhereLogoutFails(t *testing.T) {
+	r := newRig(t)
+	t.Setenv("OMNIDIM_API_KEY", "")
+	if err := os.WriteFile(filepath.Join(os.Getenv("HOME"), ".config"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	dry, _, _ := r.run("logout", "--dry-run")
+	real, _, _ := r.run("logout")
+	if dry != real {
+		t.Fatalf("logout --dry-run: exit %d, logout: exit %d", dry, real)
+	}
+	if runtime.GOOS != "windows" && real == 0 {
+		t.Fatal("logout reported success for a sign-in it could not read")
+	}
+}
+
 func TestLoginSavesOnlyAKeyThatWorks(t *testing.T) {
 	r := newRig(t)
 	t.Setenv("OMNIDIM_API_KEY", "")
