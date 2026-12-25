@@ -162,6 +162,19 @@ func TestTheStepsToRemoveAnOldKeyFitTheComputer(t *testing.T) {
 	}
 }
 
+func TestSetupLeavesOutALogoTheInstallerAlreadyShowed(t *testing.T) {
+	for shown, want := range map[string]bool{"": true, "1": false} {
+		r := newRig(t)
+		toolFolder(t)
+		t.Setenv("OMNIDIM_LOGO_SHOWN", shown)
+		r.person, r.input = true, "\n"
+		r.answer = func(received) (int, string) { return 200, `{"organization":{"name":"Acme"},"bots":[{"id":9}]}` }
+		if _, out, errs := r.run("setup"); strings.Contains(out+errs, "DIMENSION") != want {
+			t.Errorf("OMNIDIM_LOGO_SHOWN=%q: %s%s", shown, out, errs)
+		}
+	}
+}
+
 func TestTheFirstScreenNeverReachesAScript(t *testing.T) {
 	r := newRig(t)
 	_, out, errs := r.run()

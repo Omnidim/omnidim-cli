@@ -36,7 +36,9 @@ func (a *app) guide(cmd *cobra.Command, _ []string) error {
 		return exit.Input("setup cannot do a dry run", "See what it would add with `omnidim setup agent --dry-run`.")
 	}
 	ctx := cmd.Context()
-	a.printLogo()
+	if os.Getenv("OMNIDIM_LOGO_SHOWN") == "" {
+		a.printLogo()
+	}
 	defer a.explainOldVariable()
 	for _, step := range []struct {
 		title string
