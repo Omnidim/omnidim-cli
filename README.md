@@ -6,7 +6,7 @@
 
 Build voice AI agents and make phone calls from your terminal.
 
-<img src="docs/images/setup.gif" width="720" alt="A terminal runs omnidim setup. It signs in with an API key, connects four coding agents, places a first call and prints the transcript.">
+<img src="docs/images/setup.gif" width="720" alt="A terminal runs the install command. It downloads the CLI, signs in with an API key, adds OmniDimension to four coding agents, places a first call and prints the transcript. The account and the call are samples.">
 
 ## Make your first call
 
