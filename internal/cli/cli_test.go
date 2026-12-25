@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -211,8 +212,11 @@ func TestLoginSavesOnlyAKeyThatWorks(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("saved file: %v %v", info, err)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("others can read the key: %v", info.Mode())
 	}
 	r.requests = nil
 	r.run("agents", "list")
