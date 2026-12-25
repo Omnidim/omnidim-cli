@@ -198,8 +198,16 @@ func TestAddingShowsEachAgentAsItFinishes(t *testing.T) {
 				if waiting := strings.Index(screen, "Gemini CLI"); waiting < 0 || waiting > codex {
 					t.Errorf("did not show Gemini CLI while it was waiting: %s", screen)
 				}
-			} else if strings.Contains(screen, "\x1b") {
-				t.Errorf("sent terminal codes to a script: %q", screen)
+				if moves := strings.Count(screen, "Gemini CLI"); moves < 6 {
+					t.Errorf("redrew the waiting agent only %d times in a second", moves)
+				}
+			} else {
+				if strings.Contains(screen, "\x1b") {
+					t.Errorf("sent terminal codes to a script: %q", screen)
+				}
+				if !strings.HasPrefix(screen, "Adding it to ") {
+					t.Errorf("stayed silent until the first agent finished: %s", screen)
+				}
 			}
 			if codex < 0 || gemini < codex || !strings.Contains(screen, "✗ Grok Build") {
 				t.Errorf("did not show each agent as it finished: %s", screen)

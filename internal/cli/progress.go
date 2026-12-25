@@ -3,6 +3,7 @@ package cli
 import (
 	"fmt"
 	"io"
+	"strings"
 	"time"
 )
 
@@ -10,6 +11,7 @@ const (
 	spinner     = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 	redrawEvery = 100 * time.Millisecond
 	slowAfter   = 3 * time.Second
+	narrowest   = 40
 )
 
 type progress struct {
@@ -24,18 +26,27 @@ func (a *app) showProgress(names []string) *progress {
 	p := &progress{app: a, names: names, ended: map[string]string{}, started: time.Now()}
 	if p.live() {
 		p.draw()
+	} else {
+		a.note("Adding it to %s. This can take a few minutes.", strings.Join(names, ", "))
 	}
 	return p
 }
 
-func (p *progress) live() bool { return p.app.Interactive && p.app.Colour && p.app.Width > 0 }
+func (p *progress) live() bool { return p.app.Interactive && p.app.Colour && p.app.Width >= narrowest }
 
 func (p *progress) redraws() (<-chan time.Time, func()) {
 	if !p.live() {
 		return nil, func() {}
 	}
 	ticker := time.NewTicker(redrawEvery)
-	return ticker.C, ticker.Stop
+	showTyping := func() {}
+	if p.app.HideTyping != nil {
+		showTyping = p.app.HideTyping()
+	}
+	return ticker.C, func() {
+		ticker.Stop()
+		showTyping()
+	}
 }
 
 func (p *progress) end(name, mark string) {
@@ -49,7 +60,7 @@ func (p *progress) end(name, mark string) {
 
 func (p *progress) draw() {
 	if p.drawn {
-		fmt.Fprintf(unindented(p.app.Err), "\x1b[%dA", len(p.names))
+		fmt.Fprintf(unindented(p.app.Err), "\x1b[%dF", len(p.names))
 	}
 	p.drawn = true
 	waited := time.Since(p.started)
