@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache: false
       - run: make generate
       - run: go test ./...
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -41,6 +42,13 @@ jobs:
         with:
           name: catalog
           path: internal/catalog/data
+      - name: Accept only catalog files
+        run: |
+          extra="$(find internal/catalog/data -mindepth 1 -not \( \
+            -type f -path internal/catalog/data/catalog.json -o \
+            -type d -path internal/catalog/data/schemas -o \
+            -type f -regex 'internal/catalog/data/schemas/[A-Za-z0-9]+\.json' \))"
+          test -z "$extra" || { echo "Not a catalog file: $extra"; exit 1; }
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           add-paths: internal/catalog/data
