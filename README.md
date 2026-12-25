@@ -2,6 +2,8 @@
 
 Build voice AI agents and make phone calls from your terminal.
 
+<img src="docs/images/setup.gif" width="720" alt="A terminal runs omnidim setup. It signs in with an API key, connects four coding agents, places a first call and prints the transcript.">
+
 ## Make your first call
 
 1. Install it on macOS or Linux:
@@ -53,10 +55,14 @@ omnidim bulk-calls create --help
 | Exit code | Meaning |
 |---|---|
 | 0 | It worked |
-| 1 | The API refused, or did not answer |
+| 1 | The API refused or did not answer, or a call did not end within 15 minutes |
 | 2 | Not signed in |
 | 3 | Wrong input |
 | 4 | A delete was not confirmed |
+| 130 | You stopped it with Ctrl+C |
+
+After exit code 1, check your [call logs](https://docs.omnidim.io/docs/dashboard-guides/recent-calls) before you call again. The first
+call may have gone through, and a second one costs money.
 
 If something looks wrong, run `omnidim doctor`.
 
