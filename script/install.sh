@@ -26,6 +26,7 @@ main() {
   work="$(mktemp -d)"
   download=""
   drawing=""
+  transfer=""
   choose_look
   trap clean_up EXIT
   trap 'exit 130' INT
@@ -57,8 +58,13 @@ main() {
     *":$folder:"*) ;;
     *)
       say ""
-      say "Run this once, then open a new terminal:"
-      say "  $(path_command)"
+      case "${folder#"$HOME"/}" in
+        *[!A-Za-z0-9/._\ -]*) say "Add this folder to your PATH: $folder" ;;
+        *)
+          say "Run this once, then open a new terminal:"
+          say "  $(path_command)"
+          ;;
+      esac
       ;;
   esac
   say ""
@@ -82,14 +88,29 @@ path_command() {
     *) place="$folder" ;;
   esac
   case "${SHELL:-}" in
-    */fish) echo "fish_add_path \"$place\"" ;;
-    */zsh) echo "echo 'export PATH=\"$place:\$PATH\"' >> ~/.zshrc" ;;
-    */bash)
-      if [ "$os" = darwin ]; then profile=.bash_profile; else profile=.bashrc; fi
-      echo "echo 'export PATH=\"$place:\$PATH\"' >> ~/$profile"
+    */fish)
+      echo "fish_add_path \"$place\""
+      return
       ;;
-    *) echo "echo 'export PATH=\"$place:\$PATH\"' >> ~/.profile" ;;
+    */zsh) profile=.zshrc ;;
+    */bash) profile="$(bash_profile)" ;;
+    *) profile=.profile ;;
   esac
+  echo "echo 'export PATH=\"$place:\$PATH\"' >> ~/$profile"
+}
+
+bash_profile() {
+  if [ "$os" = linux ]; then
+    echo .bashrc
+    return
+  fi
+  for name in .bash_profile .bash_login .profile; do
+    if [ -f "$HOME/$name" ]; then
+      echo "$name"
+      return
+    fi
+  done
+  echo .bash_profile
 }
 
 choose_look() {
@@ -98,6 +119,7 @@ choose_look() {
     return
   fi
   size="$( (stty size </dev/tty) 2>/dev/null || echo "0 0")"
+  columns="${size#* }"
   case "${LC_ALL:-${LC_CTYPE:-${LANG:-}}}" in
     *UTF-8* | *utf-8* | *UTF8* | *utf8*) ;;
     *) size="0 0" ;;
@@ -110,14 +132,25 @@ choose_look() {
 }
 
 get() {
-  curl_once "$@" && return 0
+  transfer_with 5 "$@" && return 0
   status=$?
   [ "$status" != 22 ] || return "$status"
-  curl_once "$@"
+  transfer_with 30 "$@"
 }
 
-curl_once() {
-  curl -fsSL --connect-timeout 5 --speed-limit 1 --speed-time 30 "$@"
+transfer_with() {
+  limit="$1"
+  shift
+  curl -fsSL --connect-timeout "$limit" --speed-limit 1 --speed-time 30 "$@" &
+  transfer=$!
+  status=0
+  wait "$transfer" || status=$?
+  transfer=""
+  return "$status"
+}
+
+stop_transfer() {
+  [ -z "$transfer" ] || kill "$transfer" 2>/dev/null || true
 }
 
 fetch() {
@@ -129,6 +162,8 @@ fetch() {
   : >"$2"
   : >"$work/headers"
   (
+    trap - EXIT
+    trap 'stop_transfer; exit 143' TERM
     code=0
     get "$1" -D "$work/headers" -o "$2" 2>"$work/errors" || code=$?
     echo "$code" >"$work/code.new"
@@ -150,9 +185,10 @@ fetch() {
 }
 
 clean_up() {
+  stop_transfer
   [ -z "$download" ] || {
-    pkill -P "$download" 2>/dev/null || true
     kill "$download" 2>/dev/null || true
+    wait "$download" 2>/dev/null || true
   }
   [ -z "$drawing" ] || {
     echo 130 >"$work/code"
@@ -167,11 +203,12 @@ draw() {
     *truecolor* | *24bit*) teal='38;2;19;180;174' ;;
     *) teal=36 ;;
   esac
-  logo | LC_ALL=C awk -v look="$look" -v teal="$teal" -v file="$1" -v headers="$work/headers" -v code="$work/code" '
+  logo | LC_ALL=C DOWNLOAD="$1" HEADERS="$work/headers" CODE="$work/code" awk -v look="$look" -v teal="$teal" -v columns="$columns" '
+    BEGIN { headers = ENVIRON["HEADERS"]; code = ENVIRON["CODE"] }
     { art[NR] = $0 }
 
     function read_size(  line, bytes) {
-      line = "wc -c < \"" file "\""
+      line = "wc -c < \"$DOWNLOAD\""
       line | getline bytes
       close(line)
       return bytes + 0
@@ -222,12 +259,13 @@ draw() {
 
     function status(share) {
       if (!total || !size) return "Connecting"
-      return sprintf("Downloading  %.1f of %.1f MB  %d%%", share * total / 1000000, total / 1000000, share * 100)
+      if (columns < 64) return sprintf("Downloading  %d%%", share * 100)
+      return sprintf((again ? "Trying again" : "Downloading") "  %.1f of %.1f MB  %d%%", share * total / 1000000, total / 1000000, share * 100)
     }
 
     function frame(share, tick,  i, out, glow) {
       if (look == "bar") {
-        printf "\r  %s%s\033[K", bar(share), status(share)
+        printf "\r  %s%s\033[K", (columns < 64 ? "" : bar(share)), status(share)
       } else {
         glow = share > 0 ? 0 : tick * 2 % (width + 20)
         out = tick ? "\033[" (NR + 1) "A" : "\n"
@@ -243,14 +281,16 @@ draw() {
       for (tick = 0; ; tick++) {
         done = done || finished()
         size = read_size()
+        if (size < before) again = 1
+        before = size
         if (!total) total = read_total()
         share = total ? size / total : 0
-        if (share > 1) share = 1
+        if (share > 1 || (done && !result)) share = 1
         shown += (share - shown) * 0.3
         if (share - shown < 0.01) shown = share
         if (done && result) break
         frame(shown, tick)
-        if (done && (shown >= 1 || !total)) break
+        if (done && shown >= 1) break
         system("sleep 0.04")
       }
       printf "\r\033[K"
