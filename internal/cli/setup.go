@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -82,11 +83,7 @@ func (a *app) signInStep(ctx context.Context) error {
 		if !ok {
 			break
 		}
-		client, err := api.New(key.Value)
-		if err != nil {
-			return err
-		}
-		found, err := a.checkKey(ctx, client)
+		found, err := a.tryCurrent(ctx, key)
 		if err == nil {
 			a.note("Signed in%s", toOrganization(found))
 			return nil
@@ -98,7 +95,7 @@ func (a *app) signInStep(ctx context.Context) error {
 			a.note("Your saved key no longer works.")
 			break
 		}
-		a.note("The key in %s no longer works, so setup skips it.", credentials.EnvironmentVariable)
+		a.note("The key in %s does not work, so setup skips it.", credentials.EnvironmentVariable)
 		if err := os.Unsetenv(credentials.EnvironmentVariable); err != nil {
 			return err
 		}
@@ -112,14 +109,33 @@ func (a *app) signInStep(ctx context.Context) error {
 	return nil
 }
 
+func (a *app) tryCurrent(ctx context.Context, key credentials.Key) (account, error) {
+	if !couldBeKey(key.Value) {
+		return account{}, &exit.Error{Code: exit.NotSignedIn, Message: "that does not look like an API key"}
+	}
+	client, err := api.New(key.Value)
+	if err != nil {
+		return account{}, err
+	}
+	return a.checkKey(ctx, client)
+}
+
+func removeVariable(system string) (command, place string) {
+	if system == "windows" {
+		return "Remove-Item Env:" + credentials.EnvironmentVariable, "Environment Variables in Windows settings"
+	}
+	return "unset " + credentials.EnvironmentVariable, "the file that sets it, such as ~/.zshrc or ~/.bashrc"
+}
+
 func (a *app) explainOldVariable() {
 	if !a.oldVariable {
 		return
 	}
+	command, place := removeVariable(runtime.GOOS)
 	a.note("  %s", a.teal("Remove the old key"))
 	a.note("    Other commands still use it in this terminal. To stop that, run:")
-	a.note("      unset %s", credentials.EnvironmentVariable)
-	a.note("    Then delete it from the file that sets it, such as ~/.zshrc or ~/.bashrc.\n")
+	a.note("      %s", command)
+	a.note("    Then delete it from %s.\n", place)
 }
 
 func (a *app) agentStep(ctx context.Context) error {

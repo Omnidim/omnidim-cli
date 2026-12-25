@@ -108,13 +108,57 @@ func TestSetupSignsInWhenTheVariableHoldsAnOldKey(t *testing.T) {
 			if code != 0 || !strings.Contains(shown.String(), "Signed in to Acme") || !strings.Contains(shown.String(), "Later: omnidim call") {
 				t.Fatalf("exit %d: %s", code, shown.String())
 			}
-			if !strings.Contains(shown.String(), "unset OMNIDIM_API_KEY") {
+			if !strings.Contains(shown.String(), "Remove the old key") {
 				t.Errorf("did not say how to remove the old key: %s", shown.String())
 			}
 			if saved, _, _ := credentials.Saved(); saved.Value != c.key {
 				t.Errorf("saved %q, want %q", saved.Value, c.key)
 			}
 		})
+	}
+}
+
+func TestSetupSkipsAVariableThatCannotBeAKey(t *testing.T) {
+	r := newRig(t)
+	toolFolder(t)
+	t.Setenv("OMNIDIM_API_KEY", "old-key-9999\nsecond line")
+	if _, err := credentials.Save("saved-key-1234"); err != nil {
+		t.Fatal(err)
+	}
+	r.person, r.input = true, "\n"
+	r.answer = func(received) (int, string) {
+		return 200, `{"organization":{"name":"Acme"},"bots":[{"id":9,"name":"Front desk"}]}`
+	}
+	if code, out, errs := r.run("setup"); code != 0 || !strings.Contains(out+errs, "Signed in to Acme") {
+		t.Fatalf("exit %d: %s%s", code, out, errs)
+	}
+}
+
+func TestSetupKeepsTheVariableWhenTheKeyWasNotRejected(t *testing.T) {
+	for _, status := range []int{403, 500} {
+		r := newRig(t)
+		toolFolder(t)
+		if _, err := credentials.Save("saved-key-1234"); err != nil {
+			t.Fatal(err)
+		}
+		r.person = true
+		r.answer = func(received) (int, string) { return status, `{"error":"no"}` }
+		if code, _, errs := r.run("setup"); code == 0 || strings.Contains(errs, "skips it") {
+			t.Errorf("%d: exit %d: %s", status, code, errs)
+		}
+		for _, request := range r.requests {
+			if strings.Contains(request.Key, "saved-key-1234") {
+				t.Errorf("%d: tried the saved key", status)
+			}
+		}
+	}
+}
+
+func TestTheStepsToRemoveAnOldKeyFitTheComputer(t *testing.T) {
+	for system, want := range map[string]string{"windows": "Remove-Item Env:OMNIDIM_API_KEY", "darwin": "unset OMNIDIM_API_KEY", "linux": "unset OMNIDIM_API_KEY"} {
+		if command, _ := removeVariable(system); command != want {
+			t.Errorf("%s: %s", system, command)
+		}
 	}
 }
 
