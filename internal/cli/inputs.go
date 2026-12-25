@@ -194,8 +194,22 @@ func (in *inputs) value(field catalog.Field, name string, stdin io.Reader) (any,
 			return nil, exit.Input("--"+name+" is not valid JSON: "+err.Error(), "")
 		}
 		return value, nil
+	case field.Type == "string" && len(field.Enum) == 0:
+		return textOrFile(text, stdin)
 	}
 	return typed(field, text)
+}
+
+func textOrFile(text string, stdin io.Reader) (string, error) {
+	if path, ok := strings.CutPrefix(text, "fileb://"); ok {
+		raw, err := readInput("@"+path, stdin)
+		return base64.StdEncoding.EncodeToString(raw), err
+	}
+	if len(text) > 1 && text[0] == '@' {
+		raw, err := readInput(text, stdin)
+		return strings.TrimSuffix(string(raw), "\n"), err
+	}
+	return text, nil
 }
 
 func list(field catalog.Field, name string, values []string, stdin io.Reader) (any, error) {

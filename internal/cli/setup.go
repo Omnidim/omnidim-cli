@@ -124,12 +124,18 @@ func addServer(path string) error {
 			mode = info.Mode().Perm()
 		}
 	}
+	if config == nil {
+		config = map[string]any{}
+	}
 	servers, ok := config["mcpServers"].(map[string]any)
 	if !ok {
 		if config["mcpServers"] != nil {
 			return fmt.Errorf("%s has an unexpected mcpServers value, so it was left as it is", path)
 		}
 		servers = map[string]any{}
+	}
+	if _, exists := servers["omnidim"]; exists {
+		return nil
 	}
 	servers["omnidim"] = map[string]any{"url": mcpURL}
 	config["mcpServers"] = servers

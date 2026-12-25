@@ -45,6 +45,8 @@ omnidim bulk-calls create --help
 | See the request and send nothing | `--dry-run` |
 | Delete without the question | `--yes` |
 | Send a whole request from a file | `--data @request.json` |
+| Send text from a file | `--flag @notes.txt` |
+| Send a file as Base64 | `--file fileb://guide.pdf` |
 | Start a campaign from a spreadsheet | `--contact-list @people.csv` |
 | Connect Claude Code, Codex or Cursor | `omnidim setup agent` |
 

@@ -10,6 +10,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -167,6 +168,7 @@ func build(raw []byte) (*catalog.Catalog, map[string]*catalog.Schema, error) {
 			built.Operations = append(built.Operations, op)
 		}
 	}
+	markSingleRecords(built.Operations)
 	return built, schemas, errors.Join(problems...)
 }
 
@@ -190,7 +192,7 @@ func (s spec) operation(method, path string, item, raw node) (catalog.Operation,
 			op.Fields = append(op.Fields, s.field(text(parameter["name"]), text(parameter["in"]), parameter["required"] == true, parameter["schema"], text(parameter["description"])))
 		}
 	}
-	op.ResponseFields = s.recordFields(raw)
+	op.List, op.ResponseFields = s.answer(op, raw)
 	body := s.resolve(raw["requestBody"])
 	content := child(body, "content")
 	kinds := sortedKeys(content)
@@ -218,7 +220,7 @@ func (s spec) field(name, in string, required bool, rawSchema any, description s
 	return catalog.Field{Name: name, In: in, Type: primary(schema), Required: required, Enum: enumText(schema.Enum), Description: plain(description)}
 }
 
-func (s spec) recordFields(raw node) []string {
+func (s spec) answer(op catalog.Operation, raw node) (string, []string) {
 	responses := child(raw, "responses")
 	for _, code := range sortedKeys(responses) {
 		if !strings.HasPrefix(code, "2") {
@@ -226,15 +228,48 @@ func (s spec) recordFields(raw node) []string {
 		}
 		content := child(s.resolve(responses[code]), "content")
 		schema := s.schema(child(content, "application/json")["schema"], nil)
-		for _, name := range sortedKeys(schema.Properties) {
-			property := schema.Properties[name]
-			if property.Items != nil && len(property.Items.Properties) > 0 {
-				return property.Items.Order
-			}
+		if list := onlyList(op, schema); list != "" {
+			return list, schema.Properties[list].Items.Order
 		}
-		return schema.Order
+		return "", schema.Order
 	}
-	return nil
+	return "", nil
+}
+
+func onlyList(op catalog.Operation, schema *catalog.Schema) string {
+	if _, hasID := schema.Properties["id"]; hasID || op.Method != "GET" {
+		return ""
+	}
+	var lists []string
+	for _, name := range schema.Order {
+		if items := schema.Properties[name].Items; items != nil && len(items.Properties) > 0 {
+			lists = append(lists, name)
+		}
+	}
+	if len(lists) != 1 {
+		return ""
+	}
+	return lists[0]
+}
+
+func markSingleRecords(operations []catalog.Operation) {
+	lists := map[string]string{}
+	for _, op := range operations {
+		if op.Method == "GET" {
+			lists[op.Path] = op.List
+		}
+	}
+	for i, op := range operations {
+		parent, last := path.Split(op.Path)
+		if op.List == "" || !strings.HasPrefix(last, "{") {
+			continue
+		}
+		if lists[strings.TrimSuffix(parent, "/")] == op.List {
+			operations[i].OneRecord = true
+		} else if !strings.HasPrefix(op.ID, "list") {
+			operations[i].List = ""
+		}
+	}
 }
 
 func (s spec) resolve(value any) node {

@@ -64,7 +64,7 @@ func (a *app) login() *cobra.Command {
 		Long: "Sign in with an API key. Get one at " + keyPage + ".\n\nIn a script, pipe the key in, or set " + credentials.EnvironmentVariable + " instead.",
 		Args: noValues,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			value, err := a.readKey()
+			value, err := a.readKey(cmd.Context())
 			if err != nil {
 				return err
 			}
@@ -103,14 +103,20 @@ func toOrganization(found account) string {
 	return " to " + safe(found.Organization.Name)
 }
 
-func (a *app) readKey() (string, error) {
+func (a *app) readKey(ctx context.Context) (string, error) {
 	var value string
 	var err error
 	if a.Interactive {
 		a.note("Get your API key at %s", keyPage)
 		fmt.Fprint(a.Err, "API key (hidden as you type): ")
-		value, err = a.ReadSecret()
+		value, err = orStopped(ctx, a.ReadSecret)
 		a.note("")
+		if ctx.Err() != nil {
+			if a.RestoreTerminal != nil {
+				a.RestoreTerminal()
+			}
+			return "", exit.Stopped()
+		}
 	} else {
 		value, err = a.input.ReadString('\n')
 		if value != "" {

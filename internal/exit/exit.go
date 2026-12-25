@@ -22,11 +22,14 @@ type Error struct {
 	Message   string
 	Hint      string
 	RequestID string
+	Passing   bool
 }
 
 func (e *Error) Error() string { return e.Message }
 
 func (e *Error) Kind() string { return kinds[e.Code] }
+
+func Stopped() *Error { return &Error{Code: Interrupted, Message: "stopped"} }
 
 func Input(message, hint string) *Error {
 	return &Error{Code: WrongInput, Message: message, Hint: hint}

@@ -146,15 +146,15 @@ func (a *app) run(ctx context.Context, c call) ([]byte, error) {
 		return nil, err
 	}
 	if c.op.Deletes() {
-		if err := a.confirmDelete(c); err != nil {
+		if err := a.confirmDelete(ctx, c); err != nil {
 			return nil, err
 		}
 	}
 	answer, err := client.Do(ctx, c.request)
 	if key := c.request.Headers["Idempotency-Key"]; err != nil && key != "" {
 		failure := *exit.From(err)
-		if failure.RequestID == "" && failure.Code == exit.APIError {
-			failure.Hint = "To try again without doing it twice, add --idempotency-key " + key
+		if failure.Code == exit.APIError || failure.Code == exit.Interrupted {
+			failure.Hint = "The request may have gone through. To try again without doing it twice, add --idempotency-key " + key
 		}
 		return nil, &failure
 	}
@@ -181,12 +181,7 @@ func (a *app) showRequest(c call) error {
 func hideSecrets(op catalog.Operation, body map[string]any) map[string]any {
 	shown := maps.Clone(body)
 	for _, field := range op.FieldsIn("body") {
-		if _, sent := shown[field.Name]; !sent {
-			continue
-		}
-		if field.Secret {
-			shown[field.Name] = "(hidden)"
-		} else if field.Base64 || field.Binary {
+		if _, sent := shown[field.Name]; sent && (field.Base64 || field.Binary) {
 			shown[field.Name] = "(file)"
 		}
 	}
@@ -225,7 +220,7 @@ func hideNested(schema *catalog.Schema, value any) any {
 	return value
 }
 
-func (a *app) confirmDelete(c call) error {
+func (a *app) confirmDelete(ctx context.Context, c call) error {
 	if a.yes {
 		return nil
 	}
@@ -234,7 +229,7 @@ func (a *app) confirmDelete(c call) error {
 	}
 	a.note("%s", c.op.Title)
 	a.describe(c)
-	answer, err := a.ask("This cannot be undone. Go ahead? [y/N] ")
+	answer, err := a.ask(ctx, "This cannot be undone. Go ahead? [y/N] ")
 	if err != nil {
 		return err
 	}

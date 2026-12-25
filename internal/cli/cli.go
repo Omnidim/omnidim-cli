@@ -20,20 +20,27 @@ import (
 )
 
 type Streams struct {
-	In          io.Reader
-	Out         io.Writer
-	Err         io.Writer
-	Interactive bool
-	ReadSecret  func() (string, error)
+	In              io.Reader
+	Out             io.Writer
+	Err             io.Writer
+	Interactive     bool
+	ReadSecret      func() (string, error)
+	RestoreTerminal func()
 }
 
 func SystemStreams() Streams {
+	before, _ := term.GetState(int(os.Stdin.Fd()))
 	return Streams{
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr,
 		Interactive: term.IsTerminal(int(os.Stdin.Fd())) && term.IsTerminal(int(os.Stderr.Fd())),
 		ReadSecret: func() (string, error) {
 			raw, err := term.ReadPassword(int(os.Stdin.Fd()))
 			return string(raw), err
+		},
+		RestoreTerminal: func() {
+			if before != nil {
+				_ = term.Restore(int(os.Stdin.Fd()), before)
+			}
 		},
 	}
 }
@@ -143,13 +150,34 @@ func (a *app) client() (*api.Client, error) {
 	return api.New(key.Value)
 }
 
-func (a *app) ask(question string) (string, error) {
+func (a *app) ask(ctx context.Context, question string) (string, error) {
 	fmt.Fprint(a.Err, question)
-	line, err := a.input.ReadString('\n')
-	if err != nil && line == "" {
+	line, err := orStopped(ctx, func() (string, error) { return a.input.ReadString('\n') })
+	if ctx.Err() == nil && err != nil && line == "" {
 		return "", &exit.Error{Code: exit.Interrupted, Message: "stopped: no answer"}
 	}
+	if ctx.Err() != nil {
+		return "", exit.Stopped()
+	}
 	return strings.TrimSpace(line), nil
+}
+
+func orStopped(ctx context.Context, read func() (string, error)) (string, error) {
+	type answer struct {
+		text string
+		err  error
+	}
+	answered := make(chan answer, 1)
+	go func() {
+		text, err := read()
+		answered <- answer{text, err}
+	}()
+	select {
+	case <-ctx.Done():
+		return "", exit.Stopped()
+	case got := <-answered:
+		return got.text, got.err
+	}
 }
 
 func (a *app) note(format string, values ...any) {

@@ -65,7 +65,8 @@
     "balance_after_usd",
     "kind",
     "label"
-   ]
+   ],
+   "list": "entries"
   },
   {
    "id": "listPayments",
@@ -101,7 +102,8 @@
     "period_start",
     "period_end",
     "failure_reason"
-   ]
+   ],
+   "list": "payments"
   },
   {
    "id": "getPlanAndAddons",
@@ -121,12 +123,13 @@
     }
    ],
    "response_fields": [
-    "type",
-    "name",
-    "quantity",
-    "status",
-    "expires_at",
-    "auto_renew"
+    "organization",
+    "account",
+    "plan",
+    "add_ons",
+    "concurrency",
+    "features",
+    "numbers_renewing_soon"
    ]
   },
   {
@@ -209,7 +212,8 @@
     "speech_speed",
     "organization_branch_ids",
     "closed_organization_branch_ids"
-   ]
+   ],
+   "list": "bots"
   },
   {
    "id": "createAgent",
@@ -424,10 +428,65 @@
    ],
    "response_fields": [
     "id",
-    "context_title",
-    "context_body",
-    "is_enabled",
-    "is_auto_generated"
+    "name",
+    "bot_type",
+    "bot_call_type",
+    "user_id",
+    "user_name",
+    "organization_id",
+    "welcome_message",
+    "is_welcome_message_dynamic",
+    "is_welcome_message_interruption",
+    "is_interruption_allowed",
+    "interruption_min_words",
+    "status_of_building_flow",
+    "context_breakdown",
+    "languages",
+    "llm_service",
+    "llm_temperature",
+    "timezone",
+    "llm_straming_enabled",
+    "asr_service",
+    "asr_deepgram_model",
+    "asr_deepgram_numerals",
+    "asr_deepgram_punctuate",
+    "asr_deepgram_smart_format",
+    "asr_deepgram_diarize",
+    "silence_timeout",
+    "voice_provider",
+    "voice_external_id",
+    "voice_name",
+    "english_voice_accent",
+    "speech_speed",
+    "enable_web_search",
+    "web_search_engine",
+    "background_noise_enabled",
+    "background_noice_name",
+    "background_audio_volume",
+    "initial_ringing_sound_enabled",
+    "voicemail_enabled",
+    "voicemail_message",
+    "is_end_call_enabled",
+    "end_call_condition",
+    "end_call_message",
+    "end_call_message_type",
+    "end_call_message_prompt",
+    "max_call_duration_in_sec",
+    "user_idle_threshold_sec",
+    "first_ideal_message",
+    "second_ideal_message",
+    "last_ideal_message",
+    "is_first_ideal_message_dynamic",
+    "is_second_ideal_message_dynamic",
+    "is_transfer_enabled",
+    "is_custom_api_transfer_enabled",
+    "transfer_options",
+    "post_call_config_ids",
+    "attach_file_ids",
+    "integrations",
+    "flow_data",
+    "bot_action_id",
+    "can_publish"
    ]
   },
   {
@@ -717,7 +776,8 @@
     "name",
     "type",
     "is_active"
-   ]
+   ],
+   "list": "integrations"
   },
   {
    "id": "attachAgentIntegration",
@@ -841,7 +901,8 @@
     "include",
     "extracted_variables",
     "trigger_call_statuses"
-   ]
+   ],
+   "list": "actions"
   },
   {
    "id": "addPostCallAction",
@@ -1422,7 +1483,8 @@
     "create_date",
     "summary",
     "change_summary"
-   ]
+   ],
+   "list": "versions"
   },
   {
    "id": "createAgentVersion",
@@ -1590,7 +1652,8 @@
     "area",
     "changes",
     "records"
-   ]
+   ],
+   "list": "groups"
   },
   {
    "id": "publishAgentVersion",
@@ -1664,9 +1727,10 @@
     }
    ],
    "response_fields": [
-    "item",
-    "label",
-    "reason"
+    "success",
+    "restored_from",
+    "safety_version",
+    "skipped"
    ]
   },
   {
@@ -1746,7 +1810,8 @@
     "last_merged_at",
     "identity_conflict",
     "memories"
-   ]
+   ],
+   "list": "callers"
   },
   {
    "id": "getMemoryCaller",
@@ -1774,12 +1839,13 @@
    ],
    "response_fields": [
     "id",
-    "pool_id",
-    "pool_name",
-    "version",
-    "block_preview",
-    "profile",
-    "recent_interactions"
+    "number",
+    "email",
+    "first_seen_at",
+    "last_merged_at",
+    "identity_conflict",
+    "memories",
+    "identity_conflict_note"
    ]
   },
   {
@@ -1843,7 +1909,8 @@
     "total_not_reachable_calls",
     "total_call_transfer_count",
     "create_date"
-   ]
+   ],
+   "list": "records"
   },
   {
    "id": "createBulkCall",
@@ -1957,9 +2024,14 @@
     }
    ],
    "response_fields": [
-    "channel",
-    "code",
-    "message"
+    "status",
+    "message",
+    "id",
+    "is_scheduled",
+    "is_dynamic",
+    "current_status",
+    "filtering_stats",
+    "post_call_actions_ignored"
    ]
   },
   {
@@ -2402,7 +2474,8 @@
     "reschedule_datetime",
     "reschedule_status",
     "call"
-   ]
+   ],
+   "list": "records"
   },
   {
    "id": "retryBulkCall",
@@ -2487,7 +2560,8 @@
     "calls_dispatched",
     "calls_this_cycle",
     "health_score"
-   ]
+   ],
+   "list": "numbers"
   },
   {
    "id": "addBulkCallNumber",
@@ -2753,9 +2827,13 @@
     }
    ],
    "response_fields": [
-    "channel",
-    "code",
-    "message"
+    "status",
+    "message",
+    "campaign_id",
+    "line_id",
+    "campaign_status",
+    "to_number",
+    "post_call_actions_ignored"
    ]
   },
   {
@@ -2791,8 +2869,15 @@
     }
    ],
    "response_fields": [
-    "line_id",
-    "to_number"
+    "status",
+    "added",
+    "rejected",
+    "added_count",
+    "rejected_count",
+    "message",
+    "campaign_id",
+    "campaign_status",
+    "post_call_actions_ignored"
    ]
   },
   {
@@ -2857,9 +2942,14 @@
     }
    ],
    "response_fields": [
-    "channel",
-    "code",
-    "message"
+    "success",
+    "status",
+    "requestId",
+    "custom_variables_count",
+    "languages_applied",
+    "languages_ignored",
+    "post_call_actions_applied",
+    "post_call_actions_ignored"
    ]
   },
   {
@@ -3047,7 +3137,8 @@
     "bulk_call_name",
     "transfer",
     "billing"
-   ]
+   ],
+   "list": "call_log_data"
   },
   {
    "id": "getCallLog",
@@ -3119,7 +3210,9 @@
     "bulk_call_name",
     "transfer",
     "billing"
-   ]
+   ],
+   "list": "call_log_data",
+   "one_record": true
   },
   {
    "id": "getCallEvents",
@@ -3156,7 +3249,8 @@
     "language",
     "input",
     "result"
-   ]
+   ],
+   "list": "turns"
   },
   {
    "id": "createChatSession",
@@ -3199,12 +3293,15 @@
     }
    ],
    "response_fields": [
-    "function_name",
-    "args",
-    "result",
-    "success",
-    "error",
-    "source"
+    "session_id",
+    "reply",
+    "tool_calls",
+    "should_end",
+    "status",
+    "ended_by",
+    "transferred_to",
+    "transcript",
+    "briefing"
    ]
   },
   {
@@ -3248,8 +3345,11 @@
     }
    ],
    "response_fields": [
-    "role",
-    "text"
+    "session_id",
+    "status",
+    "ended_by",
+    "transferred_to",
+    "transcript"
    ]
   },
   {
@@ -3284,12 +3384,14 @@
     }
    ],
    "response_fields": [
-    "function_name",
-    "args",
-    "result",
-    "success",
-    "error",
-    "source"
+    "session_id",
+    "reply",
+    "tool_calls",
+    "should_end",
+    "status",
+    "ended_by",
+    "transferred_to",
+    "transcript"
    ]
   },
   {
@@ -3361,7 +3463,8 @@
     "user_name",
     "organization_id",
     "organization_name"
-   ]
+   ],
+   "list": "integrations"
   },
   {
    "id": "createCalIntegration",
@@ -3678,7 +3781,8 @@
     "duration_minutes",
     "scheduling_url",
     "custom_questions"
-   ]
+   ],
+   "list": "event_types"
   },
   {
    "id": "attachKnowledgeBaseFiles",
@@ -3892,7 +3996,8 @@
     "user_name",
     "user_id",
     "organization_id"
-   ]
+   ],
+   "list": "files"
   },
   {
    "id": "attachPhoneNumber",
@@ -4392,7 +4497,8 @@
     "wa_wbaid",
     "wa_app_id",
     "wa_business_id"
-   ]
+   ],
+   "list": "phone_numbers"
   },
   {
    "id": "purchasePhoneNumber",
@@ -4522,7 +4628,8 @@
     "released_at",
     "reason",
     "reason_text"
-   ]
+   ],
+   "list": "released_numbers"
   },
   {
    "id": "searchPhoneNumbers",
@@ -4582,7 +4689,8 @@
     "validity_days",
     "region",
     "kyc_required"
-   ]
+   ],
+   "list": "numbers"
   },
   {
    "id": "getPublicPricing",
@@ -4605,7 +4713,8 @@
     "rate_per_chat_message",
     "rate_per_whatsapp_message",
     "extra_concurrent_call_per_month"
-   ]
+   ],
+   "list": "regions"
   },
   {
    "id": "listAllProviders",
@@ -4633,7 +4742,8 @@
     "is_premium",
     "service_type",
     "is_active"
-   ]
+   ],
+   "list": "llms"
   },
   {
    "id": "listPhoneNumberProviders",
@@ -4652,7 +4762,8 @@
     "setup_steps",
     "guide_url",
     "fields"
-   ]
+   ],
+   "list": "providers"
   },
   {
    "id": "listSTTProviders",
@@ -4670,7 +4781,8 @@
     "is_premium",
     "service_type",
     "is_active"
-   ]
+   ],
+   "list": "stt"
   },
   {
    "id": "listTTSProviders",
@@ -4688,7 +4800,8 @@
     "is_premium",
     "service_type",
     "is_active"
-   ]
+   ],
+   "list": "tts"
   },
   {
    "id": "getVoice",
@@ -4797,7 +4910,8 @@
     "description",
     "gender",
     "featured_languages"
-   ]
+   ],
+   "list": "voices"
   },
   {
    "id": "getReferrals",
@@ -4813,7 +4927,8 @@
     "status",
     "minutes",
     "status_text"
-   ]
+   ],
+   "list": "referees"
   },
   {
    "id": "releaseClient",
@@ -4861,10 +4976,16 @@
     }
    ],
    "response_fields": [
-    "id",
-    "phone_number",
-    "attached",
-    "transfers_back"
+    "success",
+    "organization_id",
+    "name",
+    "currency_symbol",
+    "balance",
+    "credit_revert",
+    "numbers",
+    "users",
+    "is_white_label",
+    "has_live_subscription"
    ]
   },
   {
@@ -5318,7 +5439,8 @@
     "patterns",
     "method",
     "document"
-   ]
+   ],
+   "list": "steps"
   },
   {
    "id": "getResellerKycStatus",
@@ -5348,7 +5470,8 @@
     "status",
     "next_step",
     "review_status"
-   ]
+   ],
+   "list": "regions"
   },
   {
    "id": "submitResellerKycStep",
@@ -5605,7 +5728,8 @@
     "organization_id",
     "product",
     "percent"
-   ]
+   ],
+   "list": "markups"
   },
   {
    "id": "setResellerMarkup",
@@ -5693,7 +5817,8 @@
     "created_date",
     "total_users",
     "users"
-   ]
+   ],
+   "list": "organizations"
   },
   {
    "id": "getResellerUsage",
@@ -5736,7 +5861,8 @@
     "realized_margin",
     "balance",
     "runway_days"
-   ]
+   ],
+   "list": "clients"
   },
   {
    "id": "getResellerClientUsage",
@@ -5775,18 +5901,22 @@
     }
    ],
    "response_fields": [
-    "day",
-    "agent_id",
-    "campaign_id",
-    "phone_number",
-    "direction",
+    "organization_id",
     "name",
+    "date_from",
+    "date_to",
+    "timezone",
+    "currency",
+    "balance",
     "calls",
-    "minutes",
-    "amount",
-    "telephony_minutes",
-    "telephony_amount",
-    "total_amount"
+    "summary",
+    "margin",
+    "by_day",
+    "by_agent",
+    "by_campaign",
+    "by_number",
+    "by_direction",
+    "purchases"
    ]
   },
   {
@@ -6092,9 +6222,12 @@
     }
    ],
    "response_fields": [
-    "channel",
-    "code",
-    "message"
+    "session_id",
+    "token",
+    "expires_at",
+    "ws_url",
+    "post_call_actions_applied",
+    "post_call_actions_ignored"
    ]
   },
   {
@@ -6129,7 +6262,8 @@
     "created_at",
     "resolved_at",
     "last_public_message_at"
-   ]
+   ],
+   "list": "cases"
   },
   {
    "id": "getSupportCase",
@@ -6192,7 +6326,8 @@
     "error",
     "created_at",
     "ready_at"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "createClonedVoice",
@@ -6456,7 +6591,8 @@
     "reply_rate",
     "spend",
     "created_at"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "createWhatsappCampaign",
@@ -6685,7 +6821,8 @@
     "delivered_at",
     "read_at",
     "failure"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "addWhatsappCampaignContacts",
@@ -6706,9 +6843,12 @@
     }
    ],
    "response_fields": [
-    "index",
-    "contact_id",
-    "duplicate"
+    "imported",
+    "skipped_invalid",
+    "skipped_duplicate",
+    "total_submitted",
+    "contacts",
+    "errors"
    ]
   },
   {
@@ -7042,7 +7182,8 @@
     "template",
     "failure",
     "charged"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "sendWhatsappMessage",
@@ -7119,8 +7260,28 @@
     }
    ],
    "response_fields": [
-    "name",
-    "phones"
+    "id",
+    "conversation_id",
+    "wa_message_id",
+    "sender",
+    "type",
+    "text",
+    "caption",
+    "profile_name",
+    "sent_by_workflow",
+    "timestamp",
+    "status",
+    "reply_to",
+    "reactions",
+    "media",
+    "voice",
+    "location",
+    "contacts",
+    "interactive",
+    "template",
+    "failure",
+    "charged",
+    "timeline"
    ]
   },
   {
@@ -7142,8 +7303,28 @@
     }
    ],
    "response_fields": [
-    "name",
-    "phones"
+    "id",
+    "conversation_id",
+    "wa_message_id",
+    "sender",
+    "type",
+    "text",
+    "caption",
+    "profile_name",
+    "sent_by_workflow",
+    "timestamp",
+    "status",
+    "reply_to",
+    "reactions",
+    "media",
+    "voice",
+    "location",
+    "contacts",
+    "interactive",
+    "template",
+    "failure",
+    "charged",
+    "timeline"
    ]
   },
   {
@@ -7180,7 +7361,8 @@
     "quality_rating",
     "messaging_limit",
     "capabilities"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "importWhatsappNumbers",
@@ -7222,18 +7404,8 @@
     }
    ],
    "response_fields": [
-    "id",
-    "phone_number",
-    "provider",
-    "name",
-    "status",
-    "account_restriction",
-    "agent_id",
-    "quality_rating",
-    "messaging_limit",
-    "capabilities",
-    "receiving",
-    "receiving_error"
+    "data",
+    "failed"
    ]
   },
   {
@@ -7262,21 +7434,7 @@
     }
    ],
    "response_fields": [
-    "phone_number_id",
-    "display_phone_number",
-    "name",
-    "status",
-    "can_send_message",
-    "quality_rating",
-    "name_status",
-    "code_verification_status",
-    "platform_type",
-    "is_on_biz_app",
-    "needs_migration",
-    "needs_registration",
-    "reason",
-    "already_imported",
-    "connected_elsewhere"
+    "data"
    ]
   },
   {
@@ -7418,7 +7576,8 @@
     "title",
     "fix",
     "doc_url"
-   ]
+   ],
+   "list": "checks"
   },
   {
    "id": "setWhatsappCalling",
@@ -7446,12 +7605,9 @@
     }
    ],
    "response_fields": [
-    "code",
-    "ok",
-    "blocking",
-    "title",
-    "fix",
-    "doc_url"
+    "message",
+    "status",
+    "checks"
    ]
   },
   {
@@ -7526,7 +7682,8 @@
     "has_failed",
     "opted_out",
     "campaign"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "getWhatsappNumberInsights",
@@ -7558,8 +7715,14 @@
     }
    ],
    "response_fields": [
-    "code",
-    "count"
+    "period",
+    "reported",
+    "summary",
+    "previous",
+    "series",
+    "attention",
+    "details",
+    "health"
    ]
   },
   {
@@ -7619,7 +7782,8 @@
     "opted_in_at",
     "note",
     "previous_id"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "addWhatsappOptOut",
@@ -7862,7 +8026,8 @@
     "fields",
     "buttons",
     "synced_at"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "createWhatsappTemplate",
@@ -7952,10 +8117,17 @@
     }
    ],
    "response_fields": [
-    "type",
-    "text",
-    "url",
-    "phone_number"
+    "id",
+    "name",
+    "language",
+    "category",
+    "status",
+    "rejected_reason",
+    "body_preview",
+    "header",
+    "fields",
+    "buttons",
+    "synced_at"
    ]
   },
   {
@@ -8049,7 +8221,8 @@
     "kind",
     "sends",
     "description"
-   ]
+   ],
+   "list": "types"
   },
   {
    "id": "getWorkflowNodeType",
@@ -8123,7 +8296,8 @@
    "response_fields": [
     "id",
     "label"
-   ]
+   ],
+   "list": "options"
   },
   {
    "id": "listWorkflows",
@@ -8159,7 +8333,8 @@
     "name",
     "status",
     "updated_at"
-   ]
+   ],
+   "list": "data"
   },
   {
    "id": "createWorkflow",
@@ -8426,7 +8601,8 @@
     "error",
     "warning_node",
     "warning"
-   ]
+   ],
+   "list": "executions"
   },
   {
    "id": "cancelWorkflowExecutions",
@@ -8524,11 +8700,8 @@
     }
    ],
    "response_fields": [
-    "code",
-    "message",
-    "node",
-    "field",
-    "hint"
+    "workflow",
+    "warnings"
    ]
   },
   {
@@ -8591,11 +8764,8 @@
     }
    ],
    "response_fields": [
-    "code",
-    "message",
-    "node",
-    "field",
-    "hint"
+    "errors",
+    "warnings"
    ]
   }
  ]

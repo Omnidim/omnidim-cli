@@ -40,29 +40,28 @@ func (a *app) print(op catalog.Operation, raw []byte) error {
 	} else if err := decoder.Decode(&answer); err != nil {
 		return fmt.Errorf("the API sent an answer that is not JSON: %w", err)
 	}
-	records, isList := findRecords(answer)
-	isOneRecord := op.Method == "GET" && strings.HasSuffix(op.Path, "}")
-	if isOneRecord && isList && len(records) == 0 && !hasDetail(answer) {
-		return &exit.Error{Code: exit.APIError, Message: "nothing found with that id"}
+	records, isList := listed(op, answer)
+	if op.OneRecord && isList {
+		if len(records) == 0 {
+			return &exit.Error{Code: exit.APIError, Message: "nothing found with that id"}
+		}
+		if len(a.fields) > 0 || !a.json {
+			answer, records, isList = records[0], nil, false
+		}
 	}
 	if len(a.fields) > 0 {
 		answer = pick(answer, records, isList, a.fields)
-		records, isList = findRecords(answer)
 	}
 	if a.json {
 		return a.printJSON(answer)
 	}
-	switch {
-	case isOneRecord && isList && len(records) == 1 && !hasDetail(answer):
-		a.printRecord(records[0], 0)
-	case !isOneRecord && isList:
+	if isList {
 		return a.printTable(op, answer, records)
-	default:
-		if record, ok := answer.(map[string]any); ok && len(record) > 0 {
-			a.printRecord(record, 0)
-		} else {
-			a.note("Done.")
-		}
+	}
+	if record, ok := answer.(map[string]any); ok && len(record) > 0 {
+		a.printRecord(record, 0)
+	} else {
+		a.note("Done.")
 	}
 	return nil
 }
@@ -74,22 +73,15 @@ func (a *app) printJSON(value any) error {
 	return encoder.Encode(value)
 }
 
-func findRecords(answer any) ([]map[string]any, bool) {
-	if list, ok := answer.([]any); ok {
-		return asRecords(list)
+func listed(op catalog.Operation, answer any) ([]map[string]any, bool) {
+	if object, ok := answer.(map[string]any); ok && op.List != "" {
+		answer = object[op.List]
 	}
-	object, _ := answer.(map[string]any)
-	var found []map[string]any
-	lists := 0
-	for _, value := range object {
-		if list, ok := value.([]any); ok {
-			if records, ok := asRecords(list); ok {
-				found = records
-				lists++
-			}
-		}
+	list, ok := answer.([]any)
+	if !ok {
+		return nil, false
 	}
-	return found, lists == 1
+	return asRecords(list)
 }
 
 func asRecords(list []any) ([]map[string]any, bool) {
@@ -102,12 +94,6 @@ func asRecords(list []any) ([]map[string]any, bool) {
 		records[i] = record
 	}
 	return records, true
-}
-
-func hasDetail(answer any) bool {
-	object, _ := answer.(map[string]any)
-	_, hasID := object["id"]
-	return hasID
 }
 
 func pick(answer any, records []map[string]any, isList bool, fields []string) any {

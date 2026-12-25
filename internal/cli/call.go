@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"slices"
@@ -107,7 +108,7 @@ func (a *app) chooseAgent(ctx context.Context) (string, error) {
 		ids[i] = bot.ID.String()
 		a.note("  %s  %s", ids[i], safe(bot.Name))
 	}
-	answer, err := a.ask("Agent id: ")
+	answer, err := a.ask(ctx, "Agent id: ")
 	if err != nil {
 		return "", err
 	}
@@ -128,7 +129,7 @@ func (a *app) waitForCall(ctx context.Context, number, requestID string, timeout
 	defer cancel()
 	for {
 		record, err := a.findCall(ctx, client, op, number, requestID)
-		if err != nil && (ctx.Err() != nil || exit.From(err).Code != exit.APIError) {
+		if err != nil && (ctx.Err() != nil || !exit.From(err).Passing) {
 			return a.stillRunning(err, number)
 		}
 		if record != nil {
@@ -136,6 +137,9 @@ func (a *app) waitForCall(ctx context.Context, number, requestID string, timeout
 		}
 		select {
 		case <-ctx.Done():
+			if errors.Is(ctx.Err(), context.Canceled) {
+				return a.stillRunning(exit.Stopped(), number)
+			}
 			return a.stillRunning(&exit.Error{Code: exit.APIError, Message: "the call has not ended yet"}, number)
 		case <-time.After(pollEvery):
 		}
@@ -153,9 +157,9 @@ func (a *app) findCall(ctx context.Context, client *api.Client, op catalog.Opera
 	if err := a.fetch(ctx, client, op.ID, url.Values{"to_number": {number}, "pagesize": {"20"}}, &answer); err != nil {
 		return nil, err
 	}
-	records, _ := findRecords(answer)
+	records, _ := listed(op, answer)
 	for _, record := range records {
-		if callRequestID(record["call_request_id"]) == requestID && hasEnded(op, record["call_status"]) {
+		if callRequestID(record["call_request_id"]) == requestID && hasEnded(record["call_status"]) {
 			return record, nil
 		}
 	}
@@ -169,13 +173,11 @@ func callRequestID(value any) string {
 	return scalar(value)
 }
 
-func hasEnded(op catalog.Operation, status any) bool {
-	for _, field := range op.FieldsIn("query") {
-		if field.Name == "call_status" {
-			return slices.Contains(field.Enum, scalar(status))
-		}
-	}
-	return false
+var stillGoing = []string{"", "registered", "ringing", "initiated", "queued", "in-progress", "in_progress"}
+
+func hasEnded(status any) bool {
+	text, isText := status.(string)
+	return isText && !slices.Contains(stillGoing, text)
 }
 
 func (a *app) printCall(record map[string]any) error {

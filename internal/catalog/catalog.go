@@ -33,6 +33,8 @@ type Operation struct {
 	ContentType    string   `json:"content_type,omitempty"`
 	Fields         []Field  `json:"fields,omitempty"`
 	ResponseFields []string `json:"response_fields,omitempty"`
+	List           string   `json:"list,omitempty"`
+	OneRecord      bool     `json:"one_record,omitempty"`
 }
 
 func (o Operation) Deletes() bool { return o.Method == http.MethodDelete }

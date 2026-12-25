@@ -42,9 +42,13 @@ main() {
   mkdir -p "$folder"
   cp "$work/omnidim" "$folder/.omnidim.new"
   chmod 755 "$folder/.omnidim.new"
+  installed="$("$folder/.omnidim.new" --version)" || {
+    rm -f "$folder/.omnidim.new"
+    fail "The downloaded program does not run on this computer. Nothing was installed."
+  }
   mv -f "$folder/.omnidim.new" "$folder/omnidim"
 
-  echo "Installed $("$folder/omnidim" --version) in $folder"
+  echo "Installed $installed in $folder"
   case ":$PATH:" in
     *":$folder:"*) echo "Next: omnidim login" ;;
     *)

@@ -140,15 +140,17 @@ func (c *Client) once(ctx context.Context, r Request) ([]byte, time.Duration, er
 	if response.StatusCode >= 200 && response.StatusCode < 300 {
 		return body, doNotRetry, nil
 	}
-	return nil, retryWait(response), failure(response, body)
+	return nil, retryWait(response), failure(r, response, body)
 }
 
 func interrupted(ctx context.Context) error {
 	if errors.Is(ctx.Err(), context.DeadlineExceeded) {
 		return &exit.Error{Code: exit.APIError, Message: "stopped waiting: the time limit passed"}
 	}
-	return &exit.Error{Code: exit.Interrupted, Message: "stopped"}
+	return exit.Stopped()
 }
+
+const MayHaveGoneThrough = "The request may have gone through. Check before you run it again, so it does not happen twice."
 
 func unreachable(r Request, err error) error {
 	var wrapped *url.Error
@@ -157,9 +159,9 @@ func unreachable(r Request, err error) error {
 	}
 	hint := "Check your connection, then run it again."
 	if !r.ReadOnly {
-		hint = "The request may have gone through. Check before you run it again, so it does not happen twice."
+		hint = MayHaveGoneThrough
 	}
-	return &exit.Error{Code: exit.APIError, Message: "no answer from the OmniDimension API: " + err.Error(), Hint: hint}
+	return &exit.Error{Passing: true, Code: exit.APIError, Message: "no answer from the OmniDimension API: " + err.Error(), Hint: hint}
 }
 
 func retryWait(response *http.Response) time.Duration {
@@ -171,7 +173,7 @@ func retryWait(response *http.Response) time.Duration {
 	return doNotRetry
 }
 
-func failure(response *http.Response, body []byte) error {
+func failure(r Request, response *http.Response, body []byte) error {
 	message, reference := "", response.Header.Get("X-Request-Id")
 	var fields map[string]any
 	if json.Unmarshal(body, &fields) == nil {
@@ -184,6 +186,10 @@ func failure(response *http.Response, body []byte) error {
 		message = fmt.Sprintf("the API answered %s", response.Status)
 	}
 	found := &exit.Error{Code: exit.APIError, Message: message, RequestID: reference}
+	found.Passing = retryWait(response) != doNotRetry
+	if response.StatusCode >= 500 && !r.ReadOnly {
+		found.Hint = MayHaveGoneThrough
+	}
 	switch response.StatusCode {
 	case http.StatusUnauthorized:
 		found.Code = exit.NotSignedIn
