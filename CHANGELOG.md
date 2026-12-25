@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Omnidim/omnidim-cli/compare/v0.3.0...v0.4.0) (2026-12-25)
+
+
+### Added
+
+* continue from the install into setup ([#17](https://github.com/Omnidim/omnidim-cli/issues/17)) ([20b1950](https://github.com/Omnidim/omnidim-cli/commit/20b19500afbd6879747b7c6bfc8449b7f39c60fb))
+
 ## [0.3.0](https://github.com/Omnidim/omnidim-cli/compare/v0.2.0...v0.3.0) (2026-12-25)
 
 
