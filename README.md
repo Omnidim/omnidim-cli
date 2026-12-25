@@ -6,25 +6,19 @@
 
 Build voice AI agents and make phone calls from your terminal.
 
-<img src="docs/images/setup.gif" width="720" alt="A terminal runs omnidim setup. It signs in with an API key, connects four coding agents, places a first call and prints the transcript.">
+<img src="docs/images/setup.gif" width="720" alt="A terminal runs the install command. It downloads the CLI, signs in with an API key, adds OmniDimension to four coding agents, places a first call and prints the transcript. The account and the call are samples.">
 
 ## Make your first call
 
-1. Install it on macOS or Linux:
+1. Install it on macOS or Linux. It then signs you in with a key from [API management](https://omnidim.io/api-management), connects your coding agents, and offers a first call to your own phone:
 
    ```bash
    curl -fsSL https://omnidim.io/install | sh
    ```
 
-   On Windows, download the zip from [releases](https://github.com/Omnidim/omnidim-cli/releases). With Go installed, run `go install github.com/Omnidim/omnidim-cli/cmd/omnidim@latest`.
+   On Windows, download the zip from [releases](https://github.com/Omnidim/omnidim-cli/releases). With Go installed, run `go install github.com/Omnidim/omnidim-cli/cmd/omnidim@latest`. Then run `omnidim setup`.
 
-2. Set it up. This signs you in with a key from [API management](https://omnidim.io/api-management), connects your coding agents, and offers a first call to your own phone:
-
-   ```bash
-   omnidim setup
-   ```
-
-3. Call someone. The transcript appears when the call ends:
+2. Call someone. The transcript appears when the call ends:
 
    ```bash
    omnidim agents list
@@ -46,6 +40,7 @@ omnidim bulk-calls create --help
 | To do this | Use |
 |---|---|
 | Sign in without a prompt | `OMNIDIM_API_KEY` |
+| Install without the setup questions | `OMNIDIM_NO_SETUP=1` before `sh` |
 | Get the full answer as JSON | `--json` |
 | Keep only some fields | `--fields id,name` |
 | See the request and send nothing | `--dry-run` |
