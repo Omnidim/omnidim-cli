@@ -64,6 +64,9 @@ func (a *app) login() *cobra.Command {
 		Long: "Sign in with an API key. Get one at " + keyPage + ".\n\nIn a script, pipe the key in, or set " + credentials.EnvironmentVariable + " instead.",
 		Args: noValues,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if a.dryRun {
+				return exit.Input("login cannot do a dry run", "See the account you are signed in to with `omnidim status`.")
+			}
 			found, err := a.signIn(cmd.Context())
 			if err != nil {
 				return err
@@ -159,6 +162,9 @@ func (a *app) checkKey(ctx context.Context, client *api.Client) (account, error)
 
 func (a *app) logout() *cobra.Command {
 	return &cobra.Command{Use: "logout", Short: "Remove the saved API key from this computer", Args: noValues, RunE: func(*cobra.Command, []string) error {
+		if a.dryRun {
+			return a.showLogout()
+		}
 		removed, err := credentials.Delete()
 		if err != nil {
 			return err
@@ -280,4 +286,20 @@ func noValues(cmd *cobra.Command, args []string) error {
 		return nil
 	}
 	return exit.Input(fmt.Sprintf("`%s` takes no value, but got %q", cmd.CommandPath(), args[0]), "")
+}
+
+func (a *app) showLogout() error {
+	_, saved, err := credentials.Saved()
+	if err != nil {
+		return err
+	}
+	if a.json {
+		return a.printJSON(map[string]any{"would_remove": saved})
+	}
+	if !saved {
+		a.note("No sign-in was saved.")
+		return nil
+	}
+	a.note("Would remove the saved API key from this computer.")
+	return nil
 }
