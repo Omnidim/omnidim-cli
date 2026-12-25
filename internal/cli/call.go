@@ -108,7 +108,7 @@ func (a *app) chooseAgent(ctx context.Context) (string, error) {
 		ids[i] = bot.ID.String()
 		a.note("  %s  %s", ids[i], safe(bot.Name))
 	}
-	answer, err := a.ask(ctx, "Agent id: ")
+	answer, err := a.ask("Agent id: ")
 	if err != nil {
 		return "", err
 	}

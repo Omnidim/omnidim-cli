@@ -23,6 +23,7 @@ type Error struct {
 	Hint      string
 	RequestID string
 	Passing   bool
+	Unclear   bool
 }
 
 func (e *Error) Error() string { return e.Message }

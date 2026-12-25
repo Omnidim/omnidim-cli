@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -56,7 +57,7 @@ type app struct {
 }
 
 func Run(ctx context.Context, args []string, streams Streams) int {
-	a := &app{Streams: streams, input: bufio.NewReader(streams.In)}
+	a := &app{Streams: streams, input: bufio.NewReader(stoppable{ctx, streams.In})}
 	root, err := a.root()
 	if err == nil {
 		root.SetArgs(args)
@@ -150,33 +151,53 @@ func (a *app) client() (*api.Client, error) {
 	return api.New(key.Value)
 }
 
-func (a *app) ask(ctx context.Context, question string) (string, error) {
+func (a *app) ask(question string) (string, error) {
 	fmt.Fprint(a.Err, question)
-	line, err := orStopped(ctx, func() (string, error) { return a.input.ReadString('\n') })
-	if ctx.Err() == nil && err != nil && line == "" {
-		return "", &exit.Error{Code: exit.Interrupted, Message: "stopped: no answer"}
+	return a.readLine()
+}
+
+func (a *app) readLine() (string, error) {
+	line, err := a.input.ReadString('\n')
+	var stopped *exit.Error
+	if errors.As(err, &stopped) {
+		return "", stopped
 	}
-	if ctx.Err() != nil {
-		return "", exit.Stopped()
+	if err != nil && line == "" {
+		return "", &exit.Error{Code: exit.Interrupted, Message: "stopped: no answer"}
 	}
 	return strings.TrimSpace(line), nil
 }
 
-func orStopped(ctx context.Context, read func() (string, error)) (string, error) {
+type stoppable struct {
+	ctx  context.Context
+	from io.Reader
+}
+
+func (s stoppable) Read(into []byte) (int, error) {
+	raw, err := orStopped(s.ctx, func() ([]byte, error) {
+		chunk := make([]byte, len(into))
+		count, err := s.from.Read(chunk)
+		return chunk[:count], err
+	})
+	return copy(into, raw), err
+}
+
+func orStopped[T any](ctx context.Context, read func() (T, error)) (T, error) {
 	type answer struct {
-		text string
-		err  error
+		value T
+		err   error
 	}
 	answered := make(chan answer, 1)
 	go func() {
-		text, err := read()
-		answered <- answer{text, err}
+		value, err := read()
+		answered <- answer{value, err}
 	}()
 	select {
 	case <-ctx.Done():
-		return "", exit.Stopped()
+		var none T
+		return none, exit.Stopped()
 	case got := <-answered:
-		return got.text, got.err
+		return got.value, got.err
 	}
 }
 

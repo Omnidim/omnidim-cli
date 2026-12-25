@@ -2065,7 +2065,9 @@
     }
    ],
    "response_fields": [
-    "to_number"
+    "status",
+    "details",
+    "contact_list"
    ]
   },
   {
@@ -3323,8 +3325,15 @@
     }
    ],
    "response_fields": [
-    "role",
-    "text"
+    "session_id",
+    "agent_id",
+    "mode",
+    "status",
+    "analysis_status",
+    "ended_by",
+    "transferred_to",
+    "transcript",
+    "call_log"
    ]
   },
   {
@@ -6284,11 +6293,15 @@
     }
    ],
    "response_fields": [
-    "date",
-    "author",
-    "body",
-    "from_customer",
-    "from_support"
+    "case_number",
+    "title",
+    "description",
+    "type",
+    "priority",
+    "status",
+    "status_label",
+    "created_at",
+    "messages"
    ]
   },
   {

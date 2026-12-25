@@ -3,12 +3,17 @@ package cli
 import (
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/Omnidim/omnidim-cli/internal/catalog"
 )
 
 func TestAWriteShowsItsWholeAnswer(t *testing.T) {
@@ -167,11 +172,113 @@ func TestCursorSetupLeavesAnExistingServerAlone(t *testing.T) {
 		if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		if err := addServer(path); err != nil {
+		if err := addServer(path); errors.Is(err, errAlreadyThere) != unchanged || (err != nil && !unchanged) {
 			t.Fatal(err)
 		}
 		if raw, _ := os.ReadFile(path); bytes.Equal(raw, []byte(content)) != unchanged {
 			t.Fatalf("%s became %s", content, raw)
+		}
+	}
+}
+
+func TestAListShowsWhatSitsBesideIt(t *testing.T) {
+	r := newRig(t)
+	r.answer = func(received) (int, string) {
+		return 200, `{"success":true,"code":"AB12","url":"https://example.com/r","referees":[]}`
+	}
+	if _, out, _ := r.run("account", "get-referrals"); !strings.Contains(out, "AB12") || !strings.Contains(out, "https://example.com/r") {
+		t.Fatalf("printed %q", out)
+	}
+	r.answer = func(received) (int, string) {
+		return 200, `{"data":[{"id":1,"name":"Desk"}],"has_more":true,"next_cursor":"c2"}`
+	}
+	if _, out, _ := r.run("workflows", "list"); !strings.Contains(out, "Desk") || !strings.Contains(out, "c2") {
+		t.Fatalf("printed %q", out)
+	}
+}
+
+func TestFieldsOfOneRecordAreItsOwn(t *testing.T) {
+	r := newRig(t)
+	r.answer = func(received) (int, string) { return 200, `{"status":"success","contact_list":[]}` }
+	if code, out, errs := r.run("bulk-calls", "get", "3", "--fields", "status"); code != 0 || !strings.Contains(out, "success") {
+		t.Fatalf("exit %d: %q %q", code, out, errs)
+	}
+}
+
+func TestARefusedPurchaseDoesNotSayItMayHaveGoneThrough(t *testing.T) {
+	r := newRig(t)
+	r.answer = func(received) (int, string) { return 402, `{"error":"insufficient balance"}` }
+	_, _, errs := r.run("phone-numbers", "purchase", "--phone-number", "+15551234567", "--region", "US", "--carrier", "Carrier 1")
+	r.wantRequests(1)
+	if !strings.Contains(errs, "insufficient balance") || strings.Contains(errs, "may have gone through") {
+		t.Fatal(errs)
+	}
+}
+
+func TestWaitingContinuesAfterOneServerError(t *testing.T) {
+	pollEvery = time.Millisecond
+	r := newRig(t)
+	ended := callAnswers("completed")
+	r.answer = func(got received) (int, string) {
+		if len(r.requests) == 2 {
+			return 500, `{"error":"server error"}`
+		}
+		return ended(got)
+	}
+	if code, _, errs := r.run("call", "+15551234567", "--agent-id", "9", "--timeout", "2s"); code != 0 {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+}
+
+func TestCtrlCStopsReadingPipedInput(t *testing.T) {
+	newRig(t)
+	for _, args := range [][]string{{"agents", "create", "--data", "-"}, {"login"}} {
+		ctx, cancel := context.WithCancel(context.Background())
+		time.AfterFunc(50*time.Millisecond, cancel)
+		silent, writer := io.Pipe()
+		done := make(chan int, 1)
+		go func() { done <- Run(ctx, args, Streams{In: silent, Out: io.Discard, Err: io.Discard}) }()
+		select {
+		case code := <-done:
+			if code != 130 {
+				t.Errorf("%v: exit %d, want 130", args, code)
+			}
+		case <-time.After(2 * time.Second):
+			t.Errorf("%v: still running", args)
+		}
+		_ = writer.Close()
+	}
+}
+
+func TestSetupSaysWhenCursorAlreadyHasAServer(t *testing.T) {
+	r := newRig(t)
+	folder := filepath.Join(os.Getenv("HOME"), ".cursor")
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(folder, "mcp.json"), []byte(`{"mcpServers":{"omnidim":{"url":"https://old.example.com"}}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	code, _, errs := r.run("setup", "agent", "cursor")
+	if code != 0 || strings.Contains(errs, "Added") || !strings.Contains(errs, "already has") {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+}
+
+func TestALabelledFileFieldTakesEitherPathStyle(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "a.pdf")
+	if err := os.WriteFile(path, []byte("%PDF"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	op := catalog.Operation{ContentType: "application/json", Fields: []catalog.Field{{Name: "file", In: "body", Type: "string", Base64: true}}}
+	for _, value := range []string{path, "@" + path, "fileb://" + path} {
+		command := &cobra.Command{}
+		in := addInputs(command, op)
+		if err := command.Flags().Set("file", value); err != nil {
+			t.Fatal(err)
+		}
+		if body, err := in.body(nil); err != nil || body["file"] != "JVBERg==" {
+			t.Errorf("%s gave %v, %v", value, body, err)
 		}
 	}
 }

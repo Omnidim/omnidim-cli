@@ -71,7 +71,13 @@ func (a *app) setup() *cobra.Command {
 					a.note("Would add OmniDimension to %s", agent.name)
 					continue
 				}
-				if err := agent.install(); err != nil {
+				err := agent.install()
+				if errors.Is(err, errAlreadyThere) {
+					results[agent.id] = err.Error()
+					a.note("%s already has an omnidim server, so it was left as it is. To replace it, remove it there and run this again.", agent.name)
+					continue
+				}
+				if err != nil {
 					results[agent.id] = err.Error()
 					failed = append(failed, agent.name+": "+err.Error())
 					continue
@@ -109,6 +115,8 @@ func runTool(name string, args ...string) error {
 	return fmt.Errorf("`%s %s` failed: %s", name, strings.Join(args, " "), safe(shorten(detail, 300)))
 }
 
+var errAlreadyThere = errors.New("already there")
+
 func addServer(path string) error {
 	config := map[string]any{}
 	mode := fs.FileMode(0o600)
@@ -135,7 +143,7 @@ func addServer(path string) error {
 		servers = map[string]any{}
 	}
 	if _, exists := servers["omnidim"]; exists {
-		return nil
+		return errAlreadyThere
 	}
 	servers["omnidim"] = map[string]any{"url": mcpURL}
 	config["mcpServers"] = servers

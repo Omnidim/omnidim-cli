@@ -118,9 +118,9 @@ func (a *app) readKey(ctx context.Context) (string, error) {
 			return "", exit.Stopped()
 		}
 	} else {
-		value, err = a.input.ReadString('\n')
-		if value != "" {
-			err = nil
+		value, err = a.readLine()
+		if ctx.Err() != nil {
+			return "", err
 		}
 	}
 	value = strings.TrimSpace(value)

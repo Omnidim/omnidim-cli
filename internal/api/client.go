@@ -161,7 +161,7 @@ func unreachable(r Request, err error) error {
 	if !r.ReadOnly {
 		hint = MayHaveGoneThrough
 	}
-	return &exit.Error{Passing: true, Code: exit.APIError, Message: "no answer from the OmniDimension API: " + err.Error(), Hint: hint}
+	return &exit.Error{Passing: true, Unclear: !r.ReadOnly, Code: exit.APIError, Message: "no answer from the OmniDimension API: " + err.Error(), Hint: hint}
 }
 
 func retryWait(response *http.Response) time.Duration {
@@ -186,8 +186,9 @@ func failure(r Request, response *http.Response, body []byte) error {
 		message = fmt.Sprintf("the API answered %s", response.Status)
 	}
 	found := &exit.Error{Code: exit.APIError, Message: message, RequestID: reference}
-	found.Passing = retryWait(response) != doNotRetry
+	found.Passing = response.StatusCode >= 500 || response.StatusCode == http.StatusTooManyRequests
 	if response.StatusCode >= 500 && !r.ReadOnly {
+		found.Unclear = true
 		found.Hint = MayHaveGoneThrough
 	}
 	switch response.StatusCode {

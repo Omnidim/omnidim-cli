@@ -33,6 +33,7 @@ type Operation struct {
 	ContentType    string   `json:"content_type,omitempty"`
 	Fields         []Field  `json:"fields,omitempty"`
 	ResponseFields []string `json:"response_fields,omitempty"`
+	AnswerFields   []string `json:"-"`
 	List           string   `json:"list,omitempty"`
 	OneRecord      bool     `json:"one_record,omitempty"`
 }

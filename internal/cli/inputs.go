@@ -175,7 +175,7 @@ func (in *inputs) value(field catalog.Field, name string, stdin io.Reader) (any,
 		raw, err := readInput(text, stdin)
 		return strings.TrimSpace(string(raw)), err
 	case field.Base64 || field.Binary:
-		path := strings.TrimPrefix(text, "@")
+		path := strings.TrimPrefix(strings.TrimPrefix(text, "fileb://"), "@")
 		raw, err := readInput("@"+path, stdin)
 		if field.Binary {
 			return binary{filepath.Base(path), raw}, err
@@ -207,7 +207,10 @@ func textOrFile(text string, stdin io.Reader) (string, error) {
 	}
 	if len(text) > 1 && text[0] == '@' {
 		raw, err := readInput(text, stdin)
-		return strings.TrimSuffix(string(raw), "\n"), err
+		if err != nil {
+			return "", exit.Input(err.Error(), "A value that starts with @ names a file. To send such text as it is, use --data.")
+		}
+		return strings.TrimSuffix(string(raw), "\n"), nil
 	}
 	return text, nil
 }

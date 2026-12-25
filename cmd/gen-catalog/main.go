@@ -192,7 +192,7 @@ func (s spec) operation(method, path string, item, raw node) (catalog.Operation,
 			op.Fields = append(op.Fields, s.field(text(parameter["name"]), text(parameter["in"]), parameter["required"] == true, parameter["schema"], text(parameter["description"])))
 		}
 	}
-	op.List, op.ResponseFields = s.answer(op, raw)
+	op.List, op.ResponseFields, op.AnswerFields = s.answer(op, raw)
 	body := s.resolve(raw["requestBody"])
 	content := child(body, "content")
 	kinds := sortedKeys(content)
@@ -220,7 +220,7 @@ func (s spec) field(name, in string, required bool, rawSchema any, description s
 	return catalog.Field{Name: name, In: in, Type: primary(schema), Required: required, Enum: enumText(schema.Enum), Description: plain(description)}
 }
 
-func (s spec) answer(op catalog.Operation, raw node) (string, []string) {
+func (s spec) answer(op catalog.Operation, raw node) (string, []string, []string) {
 	responses := child(raw, "responses")
 	for _, code := range sortedKeys(responses) {
 		if !strings.HasPrefix(code, "2") {
@@ -229,11 +229,11 @@ func (s spec) answer(op catalog.Operation, raw node) (string, []string) {
 		content := child(s.resolve(responses[code]), "content")
 		schema := s.schema(child(content, "application/json")["schema"], nil)
 		if list := onlyList(op, schema); list != "" {
-			return list, schema.Properties[list].Items.Order
+			return list, schema.Properties[list].Items.Order, schema.Order
 		}
-		return "", schema.Order
+		return "", schema.Order, schema.Order
 	}
-	return "", nil
+	return "", nil, nil
 }
 
 func onlyList(op catalog.Operation, schema *catalog.Schema) string {
@@ -268,6 +268,7 @@ func markSingleRecords(operations []catalog.Operation) {
 			operations[i].OneRecord = true
 		} else if !strings.HasPrefix(op.ID, "list") {
 			operations[i].List = ""
+			operations[i].ResponseFields = op.AnswerFields
 		}
 	}
 }

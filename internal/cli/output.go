@@ -122,6 +122,7 @@ func pick(answer any, records []map[string]any, isList bool, fields []string) an
 func (a *app) printTable(op catalog.Operation, answer any, records []map[string]any) error {
 	if len(records) == 0 {
 		a.note("Nothing here yet.")
+		a.printBeside(op, answer)
 		return nil
 	}
 	columns := a.columns(op, records)
@@ -141,11 +142,42 @@ func (a *app) printTable(op catalog.Operation, answer any, records []map[string]
 	if err := table.Flush(); err != nil {
 		return err
 	}
+	a.printBeside(op, answer)
 	object, _ := answer.(map[string]any)
-	if total, ok := object["total_records"].(json.Number); ok && total.String() != fmt.Sprint(len(records)) {
+	if total, ok := object["total_records"].(json.Number); ok && total.String() != fmt.Sprint(len(records)) && op.HasField("query", "pageno") {
 		a.note("\nShowing %d of %s. For more, add --pageno 2 or --pagesize 100.", len(records), total)
 	}
 	return nil
+}
+
+func (a *app) printBeside(op catalog.Operation, answer any) {
+	object, ok := answer.(map[string]any)
+	if !ok {
+		return
+	}
+	beside := maps.Clone(object)
+	for _, shown := range []string{op.List, "success", "total_records"} {
+		delete(beside, shown)
+	}
+	maps.DeleteFunc(beside, func(_ string, value any) bool { return isEmpty(value) })
+	if len(beside) > 0 {
+		fmt.Fprintln(a.Out)
+		a.printRecord(beside, 0)
+	}
+}
+
+func isEmpty(value any) bool {
+	switch typed := value.(type) {
+	case nil:
+		return true
+	case string:
+		return typed == ""
+	case map[string]any:
+		return len(typed) == 0
+	case []any:
+		return len(typed) == 0
+	}
+	return false
 }
 
 func (a *app) columns(op catalog.Operation, records []map[string]any) []string {

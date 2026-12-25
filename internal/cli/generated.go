@@ -146,14 +146,14 @@ func (a *app) run(ctx context.Context, c call) ([]byte, error) {
 		return nil, err
 	}
 	if c.op.Deletes() {
-		if err := a.confirmDelete(ctx, c); err != nil {
+		if err := a.confirmDelete(c); err != nil {
 			return nil, err
 		}
 	}
 	answer, err := client.Do(ctx, c.request)
 	if key := c.request.Headers["Idempotency-Key"]; err != nil && key != "" {
 		failure := *exit.From(err)
-		if failure.Code == exit.APIError || failure.Code == exit.Interrupted {
+		if failure.Unclear || failure.Code == exit.Interrupted {
 			failure.Hint = "The request may have gone through. To try again without doing it twice, add --idempotency-key " + key
 		}
 		return nil, &failure
@@ -220,7 +220,7 @@ func hideNested(schema *catalog.Schema, value any) any {
 	return value
 }
 
-func (a *app) confirmDelete(ctx context.Context, c call) error {
+func (a *app) confirmDelete(c call) error {
 	if a.yes {
 		return nil
 	}
@@ -229,7 +229,7 @@ func (a *app) confirmDelete(ctx context.Context, c call) error {
 	}
 	a.note("%s", c.op.Title)
 	a.describe(c)
-	answer, err := a.ask(ctx, "This cannot be undone. Go ahead? [y/N] ")
+	answer, err := a.ask("This cannot be undone. Go ahead? [y/N] ")
 	if err != nil {
 		return err
 	}
