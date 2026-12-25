@@ -5,7 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -35,6 +37,7 @@ func (a *app) guide(cmd *cobra.Command, _ []string) error {
 	}
 	ctx := cmd.Context()
 	a.printLogo()
+	defer a.explainOldVariable()
 	for _, step := range []struct {
 		title string
 		run   func(context.Context) error
@@ -75,12 +78,12 @@ func (a *app) indented(run func() error) error {
 }
 
 func (a *app) signInStep(ctx context.Context) error {
-	if key, ok, _ := credentials.Current(); ok {
-		client, err := api.New(key.Value)
-		if err != nil {
-			return err
+	for {
+		key, ok, _ := credentials.Current()
+		if !ok {
+			break
 		}
-		found, err := a.checkKey(ctx, client)
+		found, err := a.tryCurrent(ctx, key)
 		if err == nil {
 			a.note("Signed in%s", toOrganization(found))
 			return nil
@@ -88,10 +91,15 @@ func (a *app) signInStep(ctx context.Context) error {
 		if exit.From(err).Code != exit.NotSignedIn {
 			return err
 		}
-		if key.Source == credentials.FromEnvironment {
-			return &exit.Error{Code: exit.NotSignedIn, Message: "the key in " + credentials.EnvironmentVariable + " was not accepted", Hint: "Unset it, then run `omnidim setup` again."}
+		if key.Source == credentials.FromFile {
+			a.note("Your saved key no longer works.")
+			break
 		}
-		a.note("Your saved key no longer works.")
+		a.note("The key in %s does not work, so setup skips it.", credentials.EnvironmentVariable)
+		if err := os.Unsetenv(credentials.EnvironmentVariable); err != nil {
+			return err
+		}
+		a.oldVariable = true
 	}
 	found, err := a.signIn(ctx)
 	if err != nil {
@@ -99,6 +107,35 @@ func (a *app) signInStep(ctx context.Context) error {
 	}
 	a.note("Signed in%s", toOrganization(found))
 	return nil
+}
+
+func (a *app) tryCurrent(ctx context.Context, key credentials.Key) (account, error) {
+	if !couldBeKey(key.Value) {
+		return account{}, &exit.Error{Code: exit.NotSignedIn, Message: "that does not look like an API key"}
+	}
+	client, err := api.New(key.Value)
+	if err != nil {
+		return account{}, err
+	}
+	return a.checkKey(ctx, client)
+}
+
+func removeVariable(system string) (command, place string) {
+	if system == "windows" {
+		return "Remove-Item Env:" + credentials.EnvironmentVariable, "Environment Variables in Windows settings"
+	}
+	return "unset " + credentials.EnvironmentVariable, "the file that sets it, such as ~/.zshrc or ~/.bashrc"
+}
+
+func (a *app) explainOldVariable() {
+	if !a.oldVariable {
+		return
+	}
+	command, place := removeVariable(runtime.GOOS)
+	a.note("  %s", a.teal("Remove the old key"))
+	a.note("    Other commands still use it in this terminal. To stop that, run:")
+	a.note("      %s", command)
+	a.note("    Then delete it from %s.\n", place)
 }
 
 func (a *app) agentStep(ctx context.Context) error {

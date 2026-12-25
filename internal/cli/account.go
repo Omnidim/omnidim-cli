@@ -148,10 +148,14 @@ func (a *app) readKey(ctx context.Context) (string, error) {
 	if err != nil || value == "" {
 		return "", exit.Input("no API key given", "Get one at "+keyPage+", then run `omnidim login` in a terminal.")
 	}
-	if strings.ContainsFunc(value, func(r rune) bool { return r <= ' ' || r > '~' }) {
+	if !couldBeKey(value) {
 		return "", exit.Input("that does not look like an API key", "Copy it again from "+keyPage+".")
 	}
 	return value, nil
+}
+
+func couldBeKey(value string) bool {
+	return !strings.ContainsFunc(value, func(r rune) bool { return r <= ' ' || r > '~' })
 }
 
 func (a *app) checkKey(ctx context.Context, client *api.Client) (account, error) {

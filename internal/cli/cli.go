@@ -57,6 +57,8 @@ type app struct {
 	fields  []string
 	dryRun  bool
 	yes     bool
+
+	oldVariable bool
 }
 
 func Run(ctx context.Context, args []string, streams Streams) int {
