@@ -126,3 +126,43 @@ func TestSetupLeavesAnExistingOpenCodeServerAlone(t *testing.T) {
 		t.Fatalf("exit %d, ran it: %v, %s", code, err == nil, out)
 	}
 }
+
+func TestAppsWithoutAPluginGetTheSharedSkillsOnce(t *testing.T) {
+	r := newRig(t)
+	folder := toolFolder(t)
+	record := filepath.Join(folder, "ran")
+	fakeTool(t, folder, "npx", `echo "$*" >> `+record)
+	fakeTool(t, folder, "opencode", "true")
+	home, _ := os.UserHomeDir()
+	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errs := r.run("setup", "agent", "--json")
+	ran, _ := os.ReadFile(record)
+	if code != 0 || string(ran) != "-y skills add Omnidim/skills --skill * -a universal -g -y\n" || !strings.Contains(out, `"skills": "added"`) {
+		t.Fatalf("exit %d, ran %q: %s %s", code, ran, out, errs)
+	}
+}
+
+func TestAnAppWithItsOwnPluginDoesNotFillTheSharedFolder(t *testing.T) {
+	r := newRig(t)
+	folder := toolFolder(t)
+	fakeTool(t, folder, "npx", "exit 1")
+	fakeTool(t, folder, "codex", "true")
+	if code, out, errs := r.run("setup", "agent", "--json"); code != 0 || strings.Contains(out, "skills") {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+}
+
+func TestSetupSaysWhenSkillsNeedNode(t *testing.T) {
+	r := newRig(t)
+	toolFolder(t)
+	t.Setenv("PATH", t.TempDir())
+	home, _ := os.UserHomeDir()
+	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := r.run("setup", "agent", "cursor"); code != 0 || !strings.Contains(errs, "Node.js") {
+		t.Fatalf("exit %d: %s", code, errs)
+	}
+}

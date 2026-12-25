@@ -123,7 +123,13 @@ func (a *app) agentStep(ctx context.Context) error {
 	for _, problem := range failed {
 		a.note("%s", problem)
 	}
-	if ready := len(results) - len(failed); ready > 0 {
+	ready := 0
+	for _, agent := range found {
+		if result := results[agent.id]; result == "added" || result == errAlreadyThere.Error() {
+			ready++
+		}
+	}
+	if ready > 0 {
 		a.note("Ready in %d. How to sign in to each: omnidim setup agent", ready)
 	}
 	return nil
@@ -260,6 +266,10 @@ func (a *app) addTo(ctx context.Context, agents []codingAgent) (map[string]strin
 	type outcome struct {
 		agent codingAgent
 		err   error
+	}
+	agents, missing := withSharedSkills(agents)
+	if missing {
+		a.note("Skills need Node.js. Install it, then run omnidim setup agent skills.")
 	}
 	results := map[string]string{}
 	var failed []string
