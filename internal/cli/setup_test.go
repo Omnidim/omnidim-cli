@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -172,6 +173,38 @@ func TestSetupLeavesOutALogoTheInstallerAlreadyShowed(t *testing.T) {
 		if _, out, errs := r.run("setup"); strings.Contains(out+errs, "DIMENSION") != want {
 			t.Errorf("OMNIDIM_LOGO_SHOWN=%q: %s%s", shown, out, errs)
 		}
+	}
+}
+
+func TestAddingShowsEachAgentAsItFinishes(t *testing.T) {
+	for name, live := range map[string]bool{"at a terminal": true, "in a script": false} {
+		t.Run(name, func(t *testing.T) {
+			newRig(t)
+			folder := toolFolder(t)
+			fakeTool(t, folder, "codex", "exit 0")
+			fakeTool(t, folder, "gemini", "sleep 1")
+			fakeTool(t, folder, "grok", "echo no network >&2; exit 1")
+			var shown bytes.Buffer
+			streams := Streams{In: strings.NewReader(""), Out: io.Discard, Err: &shown}
+			if live {
+				streams.Interactive, streams.Width, streams.Colour = true, 80, true
+			}
+			Run(context.Background(), []string{"setup", "agent"}, streams)
+			screen := shown.String()
+			codex, gemini := strings.Index(screen, "✓ Codex"), strings.Index(screen, "✓ Gemini CLI")
+			if live {
+				screen = regexp.MustCompile("\x1b\\[[0-9;?]*[A-Za-z]").ReplaceAllString(screen, "")
+				codex, gemini = strings.Index(screen, "✓ Codex"), strings.Index(screen, "✓ Gemini CLI")
+				if waiting := strings.Index(screen, "Gemini CLI"); waiting < 0 || waiting > codex {
+					t.Errorf("did not show Gemini CLI while it was waiting: %s", screen)
+				}
+			} else if strings.Contains(screen, "\x1b") {
+				t.Errorf("sent terminal codes to a script: %q", screen)
+			}
+			if codex < 0 || gemini < codex || !strings.Contains(screen, "✗ Grok Build") {
+				t.Errorf("did not show each agent as it finished: %s", screen)
+			}
+		})
 	}
 }
 
