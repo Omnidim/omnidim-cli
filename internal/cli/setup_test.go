@@ -14,6 +14,8 @@ import (
 	"strings"
 	"testing"
 	"unicode/utf8"
+
+	"github.com/Omnidim/omnidim-cli/internal/credentials"
 )
 
 func fakeTool(t *testing.T, folder, name, script string) {
@@ -70,6 +72,49 @@ func TestSetupWalksANewUserToAFirstCall(t *testing.T) {
 		if request.Method != "GET" {
 			t.Fatalf("setup sent %+v without being asked", request)
 		}
+	}
+}
+
+func TestSetupSignsInWhenTheVariableHoldsAnOldKey(t *testing.T) {
+	cases := map[string]struct {
+		saved string
+		typed string
+		key   string
+	}{
+		"with a saved sign-in":          {saved: "saved-key-1234", key: "saved-key-1234"},
+		"with no saved sign-in":         {typed: "new-key-5678\r", key: "new-key-5678"},
+		"with an old saved sign-in too": {saved: "older-key-0000", typed: "new-key-5678\r", key: "new-key-5678"},
+	}
+	for name, c := range cases {
+		t.Run(name, func(t *testing.T) {
+			r := newRig(t)
+			toolFolder(t)
+			t.Setenv("OMNIDIM_API_KEY", "old-key-9999")
+			if c.saved != "" {
+				if _, err := credentials.Save(c.saved); err != nil {
+					t.Fatal(err)
+				}
+			}
+			r.answer = func(got received) (int, string) {
+				if !strings.Contains(got.Key, c.key) {
+					return 401, `{"error":"bad key"}`
+				}
+				return 200, `{"organization":{"name":"Acme"},"bots":[{"id":9,"name":"Front desk"}]}`
+			}
+			var shown bytes.Buffer
+			code := Run(context.Background(), []string{"setup"}, Streams{
+				In: io.MultiReader(strings.NewReader(c.typed), strings.NewReader("\n")), Out: &shown, Err: &shown, Interactive: true, RawInput: noRawInput,
+			})
+			if code != 0 || !strings.Contains(shown.String(), "Signed in to Acme") || !strings.Contains(shown.String(), "Later: omnidim call") {
+				t.Fatalf("exit %d: %s", code, shown.String())
+			}
+			if !strings.Contains(shown.String(), "unset OMNIDIM_API_KEY") {
+				t.Errorf("did not say how to remove the old key: %s", shown.String())
+			}
+			if saved, _, _ := credentials.Saved(); saved.Value != c.key {
+				t.Errorf("saved %q, want %q", saved.Value, c.key)
+			}
+		})
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -35,6 +36,7 @@ func (a *app) guide(cmd *cobra.Command, _ []string) error {
 	}
 	ctx := cmd.Context()
 	a.printLogo()
+	defer a.explainOldVariable()
 	for _, step := range []struct {
 		title string
 		run   func(context.Context) error
@@ -75,7 +77,11 @@ func (a *app) indented(run func() error) error {
 }
 
 func (a *app) signInStep(ctx context.Context) error {
-	if key, ok, _ := credentials.Current(); ok {
+	for {
+		key, ok, _ := credentials.Current()
+		if !ok {
+			break
+		}
 		client, err := api.New(key.Value)
 		if err != nil {
 			return err
@@ -88,10 +94,15 @@ func (a *app) signInStep(ctx context.Context) error {
 		if exit.From(err).Code != exit.NotSignedIn {
 			return err
 		}
-		if key.Source == credentials.FromEnvironment {
-			return &exit.Error{Code: exit.NotSignedIn, Message: "the key in " + credentials.EnvironmentVariable + " was not accepted", Hint: "Unset it, then run `omnidim setup` again."}
+		if key.Source == credentials.FromFile {
+			a.note("Your saved key no longer works.")
+			break
 		}
-		a.note("Your saved key no longer works.")
+		a.note("The key in %s no longer works, so setup skips it.", credentials.EnvironmentVariable)
+		if err := os.Unsetenv(credentials.EnvironmentVariable); err != nil {
+			return err
+		}
+		a.oldVariable = true
 	}
 	found, err := a.signIn(ctx)
 	if err != nil {
@@ -99,6 +110,16 @@ func (a *app) signInStep(ctx context.Context) error {
 	}
 	a.note("Signed in%s", toOrganization(found))
 	return nil
+}
+
+func (a *app) explainOldVariable() {
+	if !a.oldVariable {
+		return
+	}
+	a.note("  %s", a.teal("Remove the old key"))
+	a.note("    Other commands still use it in this terminal. To stop that, run:")
+	a.note("      unset %s", credentials.EnvironmentVariable)
+	a.note("    Then delete it from the file that sets it, such as ~/.zshrc or ~/.bashrc.\n")
 }
 
 func (a *app) agentStep(ctx context.Context) error {
