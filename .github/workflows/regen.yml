@@ -8,24 +8,44 @@ on:
 permissions:
   contents: read
 jobs:
-  regen:
+  generate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - run: make generate
-      - uses: actions/create-github-app-token@v3
-        id: token
+      - run: go test ./...
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          app-id: "4881703"
-          private-key: ${{ secrets.SPEC_BOT_PRIVATE_KEY }}
-      - uses: peter-evans/create-pull-request@v8
+          name: catalog
+          path: internal/catalog/data
+          if-no-files-found: error
+          retention-days: 1
+
+  propose:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
         with:
-          token: ${{ steps.token.outputs.token }}
+          persist-credentials: false
+      - run: rm -r internal/catalog/data
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: catalog
+          path: internal/catalog/data
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          add-paths: internal/catalog/data
           branch: chore/regen-commands
           delete-branch: true
           commit-message: "feat: update commands from the API definition"
           title: "feat: update commands from the API definition"
-          body: The published openapi.yaml changed. This regenerates the commands from it.
+          body: The published openapi.yaml changed. This regenerates the commands from it. The tests passed before this opened. To run the checks here, approve them below.
