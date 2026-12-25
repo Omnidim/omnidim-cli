@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Omnidim/omnidim-cli/compare/v0.2.0...v0.3.0) (2026-12-25)
+
+
+### Added
+
+* show each coding agent as setup adds it ([#15](https://github.com/Omnidim/omnidim-cli/issues/15)) ([25d775f](https://github.com/Omnidim/omnidim-cli/commit/25d775f715c9372bc24110fd6c7707630c8413ca))
+
 ## [0.2.0](https://github.com/Omnidim/omnidim-cli/compare/v0.1.1...v0.2.0) (2026-12-25)
 
 
