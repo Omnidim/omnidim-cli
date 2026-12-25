@@ -13,7 +13,7 @@ Build voice AI agents and make phone calls from your terminal.
 1. Install it on macOS or Linux:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Omnidim/omnidim-cli/main/script/install.sh | sh
+   curl -fsSL https://omnidim.io/install | sh
    ```
 
    On Windows, download the zip from [releases](https://github.com/Omnidim/omnidim-cli/releases). With Go installed, run `go install github.com/Omnidim/omnidim-cli/cmd/omnidim@latest`.
