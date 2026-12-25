@@ -45,6 +45,8 @@ func newRig(t *testing.T) *rig {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
+	t.Setenv("XDG_CONFIG_HOME", "")
+	t.Setenv("AppData", filepath.Join(home, "AppData"))
 	t.Setenv("OMNIDIM_BASE_URL", server.URL)
 	t.Setenv("OMNIDIM_API_KEY", "test-key-1234")
 	return r
