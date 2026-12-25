@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/Omnidim/omnidim-cli/internal/files"
 )
 
 const EnvironmentVariable = "OMNIDIM_API_KEY"
@@ -74,16 +76,7 @@ func Save(value string) (string, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return "", err
 	}
-	temporary, err := os.CreateTemp(filepath.Dir(path), ".credentials-*")
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = os.Remove(temporary.Name()) }()
-	_, writeErr := temporary.WriteString(value + "\n")
-	if err := errors.Join(writeErr, temporary.Close()); err != nil {
-		return "", err
-	}
-	return path, os.Rename(temporary.Name(), path)
+	return path, files.Replace(path, []byte(value+"\n"), 0o600)
 }
 
 func Delete() (bool, error) {
