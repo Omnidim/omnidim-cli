@@ -20,6 +20,7 @@ make lint
 | `internal/validate` | Checks a request against its schema before it is sent |
 | `internal/credentials` | Reads and saves the API key |
 | `script/install.sh` | The installer |
+| `docs/images` | Pictures for the README |
 
 ## Change a command
 
@@ -29,4 +30,4 @@ Commands, flags and help text come from the [API definition](https://docs.omnidi
 
 ## Open a pull request
 
-Use a [conventional commit](https://www.conventionalcommits.org) title, such as `fix: keep the call id when waiting fails`. Release notes come from it.
+Use a [conventional commit](https://www.conventionalcommits.org) title, such as `fix: keep the call id when waiting fails`. Release notes come from it. Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).

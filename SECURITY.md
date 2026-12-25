@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Email `security@omnidim.io` with a description, the steps to reproduce it and the output of `omnidim --version`. Do not open a public issue.
+[Report it on GitHub](https://github.com/Omnidim/omnidim-cli/security/advisories/new), where only we can read it, or email `security@omnidim.io` with a description, the steps to reproduce it and the output of `omnidim --version`. Do not open a public issue.
 
 ## Where your key is kept
 

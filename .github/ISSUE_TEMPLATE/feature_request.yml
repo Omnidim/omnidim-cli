@@ -1,0 +1,21 @@
+name: Feature request
+description: Something you want the omnidim command to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Remove keys, phone numbers and names.
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the command look like?
+      description: Commands for API operations come from the API definition. If the API cannot do it yet, say so.
+      render: bash

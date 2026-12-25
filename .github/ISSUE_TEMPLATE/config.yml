@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read the docs
+    url: https://docs.omnidim.io
+    about: Guides and the API reference
+  - name: Ask the community
+    url: https://discord.gg/kdjzykMTHJ
+    about: Questions about agents, calls and your account
+  - name: Report a vulnerability
+    url: https://github.com/Omnidim/omnidim-cli/security/advisories/new
+    about: Report a security problem in private
