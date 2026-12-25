@@ -1,5 +1,9 @@
 # OmniDimension CLI
 
+[![Latest release](https://img.shields.io/github/v/release/Omnidim/omnidim-cli)](https://github.com/Omnidim/omnidim-cli/releases/latest)
+[![Tests](https://github.com/Omnidim/omnidim-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Omnidim/omnidim-cli/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/github/license/Omnidim/omnidim-cli)](LICENSE)
+
 Build voice AI agents and make phone calls from your terminal.
 
 <img src="docs/images/setup.gif" width="720" alt="A terminal runs omnidim setup. It signs in with an API key, connects four coding agents, places a first call and prints the transcript.">
