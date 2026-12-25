@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"slices"
 	"strings"
 	"time"
 
@@ -20,10 +19,9 @@ import (
 )
 
 const (
-	mcpURL       = "https://mcp.omnidim.io/mcp"
-	sharedSkills = "skills"
-	skillsRepo   = "Omnidim/skills"
-	skillsURL    = "https://github.com/" + skillsRepo
+	mcpURL     = "https://mcp.omnidim.io/mcp"
+	skillsRepo = "Omnidim/skills"
+	skillsURL  = "https://github.com/" + skillsRepo
 )
 
 var installLimit = 3 * time.Minute
@@ -31,15 +29,15 @@ var installLimit = 3 * time.Minute
 var errAlreadyThere = errors.New("already there")
 
 type codingAgent struct {
-	id, name    string
-	program     string
-	folder      string
-	runIn       string
-	commands    [][]string
-	config      *serverConfig
-	signIn      string
-	onlyByName  bool
-	needsSkills bool
+	id, name   string
+	program    string
+	folder     string
+	runIn      string
+	commands   [][]string
+	config     *serverConfig
+	signIn     string
+	onlyByName bool
+	skillsIn   string
 }
 
 type serverConfig struct {
@@ -88,44 +86,32 @@ func codingAgents() []codingAgent {
 			signIn:   `ask it to "connect to OmniDimension"`,
 		},
 		{
-			id: "opencode", name: "OpenCode", needsSkills: true, program: "opencode",
+			id: "opencode", name: "OpenCode", skillsIn: filepath.Join(openCode, "opencode", "skills"), program: "opencode",
 			runIn:    filepath.Join(openCode, "opencode"),
 			commands: [][]string{{"opencode", "mcp", "add", "omnidim", "--url", mcpURL}},
 			signIn:   "opencode mcp auth omnidim",
 		},
 		{
-			id: "cursor", name: "Cursor", needsSkills: true, folder: cursor,
+			id: "cursor", name: "Cursor", skillsIn: filepath.Join(cursor, "skills"), folder: cursor,
 			config: &serverConfig{filepath.Join(cursor, "mcp.json"), "mcpServers", map[string]any{"url": mcpURL}},
 			signIn: "restart it, then sign in when it asks",
 		},
 		{
-			id: "windsurf", name: "Windsurf", needsSkills: true, folder: windsurf,
+			id: "windsurf", name: "Windsurf", skillsIn: filepath.Join(windsurf, "skills"), folder: windsurf,
 			config: &serverConfig{filepath.Join(windsurf, "mcp_config.json"), "mcpServers", map[string]any{"serverUrl": mcpURL}},
 			signIn: "restart it, then sign in when it asks",
 		},
 		{
-			id: "vscode", name: "VS Code", needsSkills: true, folder: code,
+			id: "vscode", name: "VS Code", skillsIn: filepath.Join(home, ".copilot", "skills"), folder: code,
 			config: &serverConfig{filepath.Join(code, "User", "mcp.json"), "servers", map[string]any{"type": "http", "url": mcpURL}},
 			signIn: "restart it, then sign in when it asks",
 		},
 		{
-			id: sharedSkills, name: "the shared skills folder", program: "npx", onlyByName: true,
+			id: "skills", name: "the shared skills folder", program: "npx", onlyByName: true,
 			commands: [][]string{{"npx", "-y", "skills", "add", skillsRepo, "--skill", "*", "-a", "universal", "-g", "-y"}},
 			signIn:   `ask your agent to "connect to OmniDimension"`,
 		},
 	}
-}
-
-func withSharedSkills(agents []codingAgent) (all []codingAgent, missing bool) {
-	if !slices.ContainsFunc(agents, func(agent codingAgent) bool { return agent.needsSkills }) {
-		return agents, false
-	}
-	for _, agent := range codingAgents() {
-		if agent.id == sharedSkills && agent.found() {
-			return append(slices.Clone(agents), agent), false
-		}
-	}
-	return agents, true
 }
 
 func (agent codingAgent) found() bool {
@@ -155,6 +141,7 @@ func (agent codingAgent) install(ctx context.Context) error {
 	for _, words := range agent.commands {
 		command := exec.CommandContext(limited, words[0], words[1:]...)
 		command.Dir, command.WaitDelay = agent.runIn, 2*time.Second
+		stopWithChildren(command)
 		output, err := command.CombinedOutput()
 		if err == nil {
 			continue

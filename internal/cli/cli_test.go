@@ -49,6 +49,7 @@ func newRig(t *testing.T) *rig {
 	t.Setenv("AppData", filepath.Join(home, "AppData"))
 	t.Setenv("OMNIDIM_BASE_URL", server.URL)
 	t.Setenv("OMNIDIM_API_KEY", "test-key-1234")
+	serveSkills(t, map[string]string{"skills-HEAD/skills/omnidim-connect/SKILL.md": "connect"})
 	return r
 }
 

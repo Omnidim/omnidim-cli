@@ -1,9 +1,13 @@
 package cli
 
 import (
+	"archive/tar"
 	"bytes"
+	"compress/gzip"
 	"context"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -127,42 +131,64 @@ func TestSetupLeavesAnExistingOpenCodeServerAlone(t *testing.T) {
 	}
 }
 
-func TestAppsWithoutAPluginGetTheSharedSkillsOnce(t *testing.T) {
+func serveSkills(t *testing.T, files map[string]string) *int {
+	t.Helper()
+	var packed bytes.Buffer
+	zipped := gzip.NewWriter(&packed)
+	archive := tar.NewWriter(zipped)
+	for name, content := range files {
+		if err := archive.WriteHeader(&tar.Header{Name: name, Typeflag: tar.TypeReg, Mode: 0o644, Size: int64(len(content))}); err != nil {
+			t.Fatal(err)
+		}
+		_, _ = archive.Write([]byte(content))
+	}
+	_, _ = archive.Close(), zipped.Close()
+	asked := new(int)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		*asked++
+		_, _ = w.Write(packed.Bytes())
+	}))
+	before := skillsArchive
+	skillsArchive = server.URL
+	t.Cleanup(func() { skillsArchive = before; server.Close() })
+	return asked
+}
+
+func TestAppsWithoutAPluginGetTheirOwnSkills(t *testing.T) {
 	r := newRig(t)
 	folder := toolFolder(t)
-	record := filepath.Join(folder, "ran")
-	fakeTool(t, folder, "npx", `echo "$*" >> `+record)
 	fakeTool(t, folder, "opencode", "true")
 	home, _ := os.UserHomeDir()
 	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	code, out, errs := r.run("setup", "agent", "--json")
-	ran, _ := os.ReadFile(record)
-	if code != 0 || string(ran) != "-y skills add Omnidim/skills --skill * -a universal -g -y\n" || !strings.Contains(out, `"skills": "added"`) {
-		t.Fatalf("exit %d, ran %q: %s %s", code, ran, out, errs)
+	asked := serveSkills(t, map[string]string{
+		"skills-HEAD/skills/omnidim-connect/SKILL.md":     "connect",
+		"skills-HEAD/skills/omnidim-x/../../../escape.md": "bad",
+		"skills-HEAD/README.md":                           "readme",
+	})
+	code, _, errs := r.run("setup", "agent")
+	for _, place := range []string{".cursor/skills", ".config/opencode/skills"} {
+		if raw, _ := os.ReadFile(filepath.Join(home, place, "omnidim-connect", "SKILL.md")); string(raw) != "connect" {
+			t.Errorf("%s has %q", place, raw)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(home, "escape.md")); err == nil {
+		t.Error("a file landed outside the skills folder")
+	}
+	if _, err := os.Stat(filepath.Join(home, ".agents")); err == nil {
+		t.Error("the folder that Codex, Gemini and Grok also read was filled")
+	}
+	if code != 0 || *asked != 1 {
+		t.Fatalf("exit %d, downloaded %d times: %s", code, *asked, errs)
 	}
 }
 
-func TestAnAppWithItsOwnPluginDoesNotFillTheSharedFolder(t *testing.T) {
-	r := newRig(t)
-	folder := toolFolder(t)
-	fakeTool(t, folder, "npx", "exit 1")
-	fakeTool(t, folder, "codex", "true")
-	if code, out, errs := r.run("setup", "agent", "--json"); code != 0 || strings.Contains(out, "skills") {
-		t.Fatalf("exit %d: %s %s", code, out, errs)
-	}
-}
-
-func TestSetupSaysWhenSkillsNeedNode(t *testing.T) {
+func TestSetupReportsSkillsItCouldNotAdd(t *testing.T) {
 	r := newRig(t)
 	toolFolder(t)
-	t.Setenv("PATH", t.TempDir())
-	home, _ := os.UserHomeDir()
-	if err := os.MkdirAll(filepath.Join(home, ".cursor"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if code, _, errs := r.run("setup", "agent", "cursor"); code != 0 || !strings.Contains(errs, "Node.js") {
+	serveSkills(t, nil)
+	if code, _, errs := r.run("setup", "agent", "cursor"); code != 1 || !strings.Contains(errs, "skills") {
 		t.Fatalf("exit %d: %s", code, errs)
 	}
 }

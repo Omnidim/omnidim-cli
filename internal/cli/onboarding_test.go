@@ -225,7 +225,8 @@ func TestALinkedConfigStaysALink(t *testing.T) {
 func TestAnInstallThatHangsIsStopped(t *testing.T) {
 	r := newRig(t)
 	folder := toolFolder(t)
-	fakeTool(t, folder, "codex", "sleep 30")
+	survivor := filepath.Join(folder, "survived")
+	fakeTool(t, folder, "codex", "(sleep 1; touch "+survivor+") & wait")
 	before := installLimit
 	installLimit = 200 * time.Millisecond
 	t.Cleanup(func() { installLimit = before })
@@ -233,5 +234,24 @@ func TestAnInstallThatHangsIsStopped(t *testing.T) {
 	code, _, errs := r.run("setup", "agent", "codex")
 	if code != 1 || !strings.Contains(errs, "took longer") || time.Since(began) > 10*time.Second {
 		t.Fatalf("exit %d after %s: %s", code, time.Since(began), errs)
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if _, err := os.Stat(survivor); err == nil {
+		t.Fatal("the install went on after setup gave up")
+	}
+}
+
+func TestALinkToAMissingConfigStaysALink(t *testing.T) {
+	folder := t.TempDir()
+	link := filepath.Join(folder, "mcp.json")
+	if err := os.Symlink(filepath.Join("dotfiles", "mcp.json"), link); err != nil {
+		t.Skip("this system cannot make links")
+	}
+	if err := cursorAt(link).add(); err != nil {
+		t.Fatal(err)
+	}
+	info, _ := os.Lstat(link)
+	if raw, _ := os.ReadFile(filepath.Join(folder, "dotfiles", "mcp.json")); info.Mode()&os.ModeSymlink == 0 || !strings.Contains(string(raw), "omnidim") {
+		t.Fatalf("link %v, file %s", info.Mode(), raw)
 	}
 }

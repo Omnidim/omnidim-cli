@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/spf13/cobra"
 
@@ -115,7 +116,7 @@ func (a *app) agentStep(ctx context.Context) error {
 	if err != nil || !yes {
 		return err
 	}
-	a.note("Adding, up to a minute...")
+	a.note("Adding. This can take a few minutes...")
 	results, failed := a.addTo(ctx, found)
 	if ctx.Err() != nil {
 		return exit.Stopped()
@@ -123,13 +124,7 @@ func (a *app) agentStep(ctx context.Context) error {
 	for _, problem := range failed {
 		a.note("%s", problem)
 	}
-	ready := 0
-	for _, agent := range found {
-		if result := results[agent.id]; result == "added" || result == errAlreadyThere.Error() {
-			ready++
-		}
-	}
-	if ready > 0 {
+	if ready := len(results) - len(failed); ready > 0 {
 		a.note("Ready in %d. How to sign in to each: omnidim setup agent", ready)
 	}
 	return nil
@@ -230,7 +225,7 @@ func (a *app) setupAgent() *cobra.Command {
 				return exit.Input("no coding agent found on this computer", "For any agent that reads the shared skills folder, run `omnidim setup agent skills`.")
 			}
 			if !a.dryRun {
-				a.note("Adding, up to a minute...")
+				a.note("Adding. This can take a few minutes...")
 			}
 			results, failed := a.addTo(cmd.Context(), chosen)
 			if cmd.Context().Err() == nil && !a.dryRun {
@@ -267,10 +262,6 @@ func (a *app) addTo(ctx context.Context, agents []codingAgent) (map[string]strin
 		agent codingAgent
 		err   error
 	}
-	agents, missing := withSharedSkills(agents)
-	if missing {
-		a.note("Skills need Node.js. Install it, then run omnidim setup agent skills.")
-	}
 	results := map[string]string{}
 	var failed []string
 	if a.dryRun {
@@ -280,9 +271,22 @@ func (a *app) addTo(ctx context.Context, agents []codingAgent) (map[string]strin
 		}
 		return results, nil
 	}
+	skillsOnce := sync.OnceValues(func() (skillFiles, error) { return downloadSkills(ctx) })
 	finished := make(chan outcome, len(agents))
 	for _, agent := range agents {
-		go func() { finished <- outcome{agent, agent.install(ctx)} }()
+		go func() {
+			err := agent.install(ctx)
+			if agent.skillsIn != "" && (err == nil || errors.Is(err, errAlreadyThere)) {
+				skills, failure := skillsOnce()
+				if failure == nil {
+					failure = skills.writeTo(agent.skillsIn)
+				}
+				if failure != nil {
+					err = failure
+				}
+			}
+			finished <- outcome{agent, err}
+		}()
 	}
 	for range agents {
 		done := <-finished
