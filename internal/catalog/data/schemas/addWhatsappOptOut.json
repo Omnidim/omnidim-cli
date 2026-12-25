@@ -1,0 +1,24 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "customer": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The customer's number in international format, such as `+15551234567`."
+  },
+  "note": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A note for your team."
+  }
+ },
+ "required": [
+  "customer"
+ ]
+}

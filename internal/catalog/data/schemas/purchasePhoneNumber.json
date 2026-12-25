@@ -1,0 +1,44 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "carrier": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The carrier to buy from: pass the `carrier` the search\nresponse named, so you buy from the inventory you searched.\nRequired where the region has more than one carrier;\nomitting it there returns `409 carrier_required`."
+  },
+  "phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number to buy, as returned by the search operation."
+  },
+  "region": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "IN",
+    "US"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Region the number belongs to."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller accounts only: the client to act on. Omit it to act on your own account."
+  }
+ },
+ "required": [
+  "region",
+  "carrier",
+  "phone_number"
+ ]
+}

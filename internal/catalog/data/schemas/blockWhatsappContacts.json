@@ -1,0 +1,23 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "customers": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Customers' numbers in international format, such as `+15551234567`."
+  }
+ },
+ "required": [
+  "customers"
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "concurrent_call_limit": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Maximum number of concurrent calls allowed for this account."
+  },
+  "cost_per_min": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Cost per minute charged to this user (e.g. `0.20`). Must be at least the reseller's premium model rate."
+  },
+  "email": {
+   "type": [
+    "string"
+   ],
+   "format": "email",
+   "allows_unknown_fields": true,
+   "description": "Email address. Also used as the login."
+  },
+  "expiry_date": {
+   "type": [
+    "string"
+   ],
+   "format": "date",
+   "allows_unknown_fields": true,
+   "description": "Account expiry date in `YYYY-MM-DD` format (e.g. `2026-12-31`)."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Full name of the new user."
+  },
+  "password": {
+   "type": [
+    "string"
+   ],
+   "format": "password",
+   "allows_unknown_fields": true,
+   "description": "Account password for the new user."
+  },
+  "phone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Phone number including country code (e.g. `+15551234567`)."
+  },
+  "telephony_markup_percent": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Percent added to your own telephony price for this client, from 0 to 300.\nIt sets the client's outbound and inbound telephony markup to this figure.\nLeave it out and the client follows the markups you set for every client.\nA bad value returns `400` and no client is created."
+  },
+  "user_currency": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ISO 4217 currency code for the account (e.g. `USD`, `INR`). Defaults to the reseller's currency."
+  },
+  "welcome_minutes_to_credit": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Minutes to credit to the new account on signup."
+  }
+ },
+ "required": [
+  "name",
+  "email",
+  "phone",
+  "password"
+ ]
+}

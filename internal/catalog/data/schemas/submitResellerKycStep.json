@@ -1,0 +1,257 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "aadhaar": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's Aadhaar number. Required for `aadhaar-otp`.\nRate limited to one attempt roughly every 30 seconds."
+  },
+  "account_type": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional on `register`, defaults to `individual`. **Fixed\nat registration and not changeable afterwards**, and only a\nbusiness account can verify GST, so send it deliberately.\nAccepted values come from `choices` on the requirements\nresponse; anything else is refused with `400\ninvalid_request` rather than quietly registered as an\nindividual."
+  },
+  "business_identity": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "How the business relates to its end customers. Required on\nthe US carrier's business-details step; values come from\n`choices`."
+  },
+  "business_industry": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The industry the business operates in. Required on the US\ncarrier's business-details step; values come from\n`choices`."
+  },
+  "business_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Trading name. Required when `account_type` is `business`\non the India carriers, and required on the US carrier's\nbusiness-details step."
+  },
+  "business_title": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The representative's job title, as free text. Required on the US carrier's representative step."
+  },
+  "business_type": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The customer's business type. Required on the PAN step of\nthe India carriers and on the business-details step of the\nUS carrier, and the accepted values differ between them.\nRead them from `choices` on the requirements response\nrather than assuming a list."
+  },
+  "carrier": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The carrier to verify on: verification is per carrier, so\nthis decides which flow the client walks and which record\nit writes. Always required, and omitting it returns\n`409 carrier_required` naming that region's carriers."
+  },
+  "city": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "City. Required on the US carrier's business-address step."
+  },
+  "country": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Two-letter country code. Optional on the US carrier's business-address step, defaults to US."
+  },
+  "district": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's district. Required for `register` on carriers\nthat register at district level, and validated against\nthe state, so a district that does not belong to it is\nrejected with nothing written."
+  },
+  "ein": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The business's tax registration number. Required on the US carrier's business-details step."
+  },
+  "email": {
+   "type": [
+    "string"
+   ],
+   "format": "email",
+   "allows_unknown_fields": true,
+   "description": "Customer's email address. Required for `register`."
+  },
+  "email_otp": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "OTP the client received by email. Required for `verify-otp`."
+  },
+  "first_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The authorized representative's first name. Required on the US carrier's representative step."
+  },
+  "gst": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's GST number. Required for `verify-gst`."
+  },
+  "job_position": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The representative's role, from a fixed list. Required on\nthe US carrier's representative step; values come from\n`choices`."
+  },
+  "last_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The authorized representative's last name. Required on the US carrier's representative step."
+  },
+  "mobile_otp": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "OTP the client received by mobile. Required for `verify-otp`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's full name. Required for `register`."
+  },
+  "otp": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "OTP the client received for Aadhaar verification.\nRequired for `aadhaar-verify`. Rate limited to one\nattempt roughly every 30 seconds."
+  },
+  "pan": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's PAN. Required for `verify-pan`."
+  },
+  "pan_dob": {
+   "type": [
+    "string"
+   ],
+   "format": "date",
+   "allows_unknown_fields": true,
+   "description": "The date on the PAN as YYYY-MM-DD: date of birth for an\nindividual, date of incorporation for a business. Required\nfor `verify-pan` on Carrier 2, where the name, PAN number\nand this date must all match the PAN record."
+  },
+  "pan_holder_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Name exactly as it appears on the PAN. Required for\n`verify-pan` on carriers that check the name against the\nPAN record."
+  },
+  "phone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's phone number including country code. Required for `register`."
+  },
+  "pincode": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Customer's postal code. Required for `register` on carriers that register at district level."
+  },
+  "postal_code": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Postal code. Required on the US carrier's business-address step."
+  },
+  "region": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "IN",
+    "US"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Region this verification is for."
+  },
+  "regions_of_operation": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Where the business operates. Optional on the US carrier's\nbusiness-details step, defaults to USA and Canada; values\ncome from `choices`."
+  },
+  "return_url": {
+   "type": [
+    "string"
+   ],
+   "format": "uri",
+   "allows_unknown_fields": true,
+   "description": "Required on a `redirect` step such as `verify-aadhaar`.\nOther steps ignore it. The page in your own app where\nyour client's browser lands after verifying. Must be\n`https` with a host, no `#fragment` and no credentials,\nup to 2,000 characters. Missing, blank or invalid is\nrefused with `400 invalid_request`. The provider adds its\nown result parameters to it."
+  },
+  "state": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Required for `register` on carriers that register at\ndistrict level, and for the US carrier's business address\nstep (where it is the two-letter state code)."
+  },
+  "street": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Street address. Required on the US carrier's business-address step."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the client completing verification."
+  },
+  "website_url": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The business's public website. Required on the US carrier's business-details step."
+  }
+ },
+ "required": [
+  "user_id",
+  "region",
+  "carrier"
+ ]
+}

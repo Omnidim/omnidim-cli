@@ -1,0 +1,48 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "cal_api_key": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Cal.com API key."
+  },
+  "cal_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The Cal.com event type id to book."
+  },
+  "cal_timezone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "IANA time zone for the bookings, such as `America/New_York`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A name for the integration."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "name",
+  "cal_api_key",
+  "cal_id",
+  "cal_timezone"
+ ]
+}

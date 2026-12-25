@@ -1,0 +1,60 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "daily_start_time": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Hour of day to resume, 0 to 23. Required when auto start\nis on."
+  },
+  "daily_start_timezone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Timezone for the start time."
+  },
+  "daily_stop_time": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Hour of day to stop, 0 to 23. Fractions are allowed, so\n`17.5` is 17:30. Required when the hard stop is on."
+  },
+  "daily_stop_timezone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Timezone for the stop time."
+  },
+  "enable_daily_auto_start": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Resume dialing at `daily_start_time` each day."
+  },
+  "enable_daily_hard_stop": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Stop dialing at `daily_stop_time` each day."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "enable_daily_hard_stop",
+  "enable_daily_auto_start"
+ ]
+}

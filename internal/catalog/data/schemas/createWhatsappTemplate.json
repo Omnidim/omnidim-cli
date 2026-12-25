@@ -1,0 +1,157 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "body": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The message text. Placeholders are numbered from `{{1}}` with no\ngaps, such as `Hi {{1}}, your order {{2}} has shipped.`"
+  },
+  "body_examples": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "One sample value per body placeholder, in order. Required when the body has placeholders."
+  },
+  "buttons": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "phone_number": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Required for `phone_number`, in international format, such as `+919876543210`."
+     },
+     "text": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The button label."
+     },
+     "type": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "quick_reply",
+       "url",
+       "phone_number"
+      ],
+      "allows_unknown_fields": true
+     },
+     "url": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Required for `url`. A fixed link, with no placeholder."
+     }
+    },
+    "required": [
+     "type",
+     "text"
+    ]
+   },
+   "allows_unknown_fields": true
+  },
+  "category": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "marketing",
+    "utility"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`utility` is for an update the customer expects, such as an order or\nappointment. `marketing` is for anything else. WhatsApp can change the\ncategory when it reviews the template."
+  },
+  "footer": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional footer text, with no placeholders."
+  },
+  "header": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional header text. It can hold one placeholder, `{{1}}`. Send `header` or `header_media`, not both."
+  },
+  "header_example": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Sample value for the header's `{{1}}`. Required when the header has one."
+  },
+  "header_media": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "media_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The `media_id` from `POST /whatsapp/media`, uploaded with the same type and number."
+    },
+    "type": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "image",
+      "document"
+     ],
+     "allows_unknown_fields": true
+    }
+   },
+   "required": [
+    "type",
+    "media_id"
+   ],
+   "description": "Optional image or document header. Upload the file with\n`POST /whatsapp/media` first: the `media_id` works for 24\nhours. A header image is JPEG, PNG or WebP, and a header\ndocument is PDF, Word (.docx), Excel (.xlsx) or plain text.\nA header file is at most 5 MB. The file becomes a public link,\nbecause WhatsApp fetches header media from one, and every send\nof the template shows it."
+  },
+  "language": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "WhatsApp language code, such as `en`, `en_US` or `hi`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Lower-case letters, digits and underscores, such as `order_update`. It must not be on the number already, in any language."
+  }
+ },
+ "required": [
+  "name",
+  "language",
+  "category",
+  "body"
+ ]
+}

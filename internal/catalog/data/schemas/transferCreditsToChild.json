@@ -1,0 +1,33 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "cost_per_min": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Rate per minute to charge the child organization (e.g. `0.20`)."
+  },
+  "minutes": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Number of minutes to transfer."
+  },
+  "to_organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child organization to transfer credits to."
+  }
+ },
+ "required": [
+  "to_organization_id",
+  "minutes",
+  "cost_per_min"
+ ]
+}

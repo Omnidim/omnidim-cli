@@ -1,0 +1,26 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "expiry_date": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "format": "date",
+   "allows_unknown_fields": true,
+   "description": "Expiry date in `YYYY-MM-DD` format. Omit or pass `null` to remove the expiry."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child user to update."
+  }
+ },
+ "required": [
+  "user_id"
+ ]
+}

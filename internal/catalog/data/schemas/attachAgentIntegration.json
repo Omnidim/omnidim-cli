@@ -1,0 +1,24 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "integration_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The integration's id, from `listIntegrations` or a create response."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "integration_id"
+ ]
+}

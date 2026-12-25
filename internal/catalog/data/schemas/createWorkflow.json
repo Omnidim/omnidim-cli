@@ -1,0 +1,130 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "graph": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "edges": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "from": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Id of the node the edge starts at."
+       },
+       "handle": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "The output of the `from` node. Omit it, or send `default`, for a plain node's only output."
+       },
+       "to": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Id of the node the edge ends at."
+       }
+      },
+      "required": [
+       "from",
+       "to"
+      ]
+     },
+     "allows_unknown_fields": true
+    },
+    "nodes": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "config": {
+        "type": [
+         "object"
+        ],
+        "allows_unknown_fields": true,
+        "description": "The node's settings. The fields come from `getWorkflowNodeType`."
+       },
+       "id": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Lowercase letters, digits and underscores, starting with a letter. Later nodes read this node's output as `{{ context.\u003cid\u003e.\u003cfield\u003e }}`."
+       },
+       "label": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true
+       },
+       "position": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "x": {
+          "type": [
+           "number"
+          ],
+          "allows_unknown_fields": true
+         },
+         "y": {
+          "type": [
+           "number"
+          ],
+          "allows_unknown_fields": true
+         }
+        }
+       },
+       "type": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "A node type from `listWorkflowNodeTypes`."
+       }
+      },
+      "required": [
+       "id",
+       "type"
+      ]
+     },
+     "allows_unknown_fields": true
+    }
+   },
+   "required": [
+    "nodes",
+    "edges"
+   ],
+   "description": "A complete graph to start a workflow from, in the same shape `getWorkflow`\nreturns under `draft`. A workflow you read can be sent back as a new one.\nIt is built with the same checks as `editWorkflow` ops. Most callers skip it\nand build with `editWorkflow` instead."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A non-empty name."
+  }
+ },
+ "required": [
+  "name"
+ ]
+}

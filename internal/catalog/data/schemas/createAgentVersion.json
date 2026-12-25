@@ -1,0 +1,31 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Display name for the version."
+  },
+  "note": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional note describing the version."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "name"
+ ]
+}

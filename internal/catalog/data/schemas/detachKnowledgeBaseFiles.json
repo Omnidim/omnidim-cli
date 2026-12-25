@@ -1,0 +1,38 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "agent_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the agent to detach files from."
+  },
+  "file_ids": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "integer"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "List of knowledge-base file IDs to detach."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "file_ids",
+  "agent_id"
+ ]
+}

@@ -1,0 +1,228 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "body_params": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "children": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "allows_unknown_fields": true
+      },
+      "allows_unknown_fields": true,
+      "description": "Nested fields of an `object` or `array` body parameter. Query parameters have no children."
+     },
+     "description": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "What the agent should put here, or the fixed value when `isLLMGenerated` is false."
+     },
+     "isLLMGenerated": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Let the agent fill this value from the conversation."
+     },
+     "key": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The parameter name your endpoint expects."
+     },
+     "required": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Whether the agent must supply this parameter."
+     },
+     "type": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "string",
+       "number",
+       "boolean",
+       "object",
+       "array"
+      ],
+      "allows_unknown_fields": true
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "description": "One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value."
+   },
+   "allows_unknown_fields": true,
+   "description": "Request body fields, sent as JSON. A GET request sends no\nbody. Every request with a body also carries the call's\n`from_number`, `to_number` and `call_sid`."
+  },
+  "description": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "What the endpoint does. The agent reads this to decide\nwhen to call it, so say what it returns and when it is useful."
+  },
+  "headers": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "key": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true
+     },
+     "value": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true
+     }
+    },
+    "required": [
+     "key",
+     "value"
+    ]
+   },
+   "allows_unknown_fields": true,
+   "description": "Fixed headers sent on every request."
+  },
+  "method": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE"
+   ],
+   "allows_unknown_fields": true
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A name for the integration."
+  },
+  "query_params": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "children": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "allows_unknown_fields": true
+      },
+      "allows_unknown_fields": true,
+      "description": "Nested fields of an `object` or `array` body parameter. Query parameters have no children."
+     },
+     "description": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "What the agent should put here, or the fixed value when `isLLMGenerated` is false."
+     },
+     "isLLMGenerated": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Let the agent fill this value from the conversation."
+     },
+     "key": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The parameter name your endpoint expects."
+     },
+     "required": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Whether the agent must supply this parameter."
+     },
+     "type": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "string",
+       "number",
+       "boolean",
+       "object",
+       "array"
+      ],
+      "allows_unknown_fields": true
+     }
+    },
+    "required": [
+     "key"
+    ],
+    "description": "One query or body parameter of a custom API. With `isLLMGenerated`\ntrue the agent fills the value from the conversation, guided by\n`description`. With it false, the text in `description` is sent as a\nfixed value."
+   },
+   "allows_unknown_fields": true,
+   "description": "Query string parameters."
+  },
+  "request_timeout": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Seconds to wait for your endpoint before the agent moves on."
+  },
+  "url": {
+   "type": [
+    "string"
+   ],
+   "format": "uri",
+   "allows_unknown_fields": true
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "name",
+  "url",
+  "method"
+ ]
+}

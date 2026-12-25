@@ -1,0 +1,57 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "encryption": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "starttls",
+    "ssl",
+    "none"
+   ],
+   "allows_unknown_fields": true
+  },
+  "from_email": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Address your clients' emails are sent from."
+  },
+  "host": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Email server host name."
+  },
+  "password": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Login password. Leave it blank to use the saved password."
+  },
+  "port": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Email server port, usually 587 for `starttls` or 465 for `ssl`."
+  },
+  "username": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Login name."
+  }
+ },
+ "required": [
+  "host",
+  "port"
+ ]
+}

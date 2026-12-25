@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "pin": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The 6-digit two-step verification PIN, as text."
+  }
+ },
+ "required": [
+  "pin"
+ ]
+}

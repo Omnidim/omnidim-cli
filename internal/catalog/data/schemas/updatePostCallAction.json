@@ -1,0 +1,368 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "action": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "create",
+    "upsert"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`salesforce` only: `upsert` finds the record by the caller's number\nand updates it or creates it. `create` creates a new record every\ncall. Defaults to `create`."
+  },
+  "add_note": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`salesforce` only: add the call summary as a note on the record. Defaults to false."
+  },
+  "channel_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`slack` only: the channel id. Send this or `channel_name`."
+  },
+  "channel_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`slack` only: the channel name. Send this or `channel_id`."
+  },
+  "create_call_log": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`zoho_bigin` only: log the call in Zoho Bigin. Defaults to true."
+  },
+  "create_contact": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`zoho_bigin` only: create a contact when no contact matches. Defaults to true."
+  },
+  "extracted_variables": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "key": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Unique identifier for the variable in the post-call payload."
+     },
+     "prompt": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Instruction for the model on what to pull out of the conversation."
+     }
+    },
+    "required": [
+     "key",
+     "prompt"
+    ]
+   },
+   "allows_unknown_fields": true,
+   "description": "Variables the model should pull out of the conversation. A key\nalready used by another action on this agent must have the same\nprompt, or the request is refused with `400`. Other actions are\nnever changed to match."
+  },
+  "include": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "enum": [
+     "summary",
+     "extracted_variables",
+     "fullConversation",
+     "sentiment"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Which sections to include."
+  },
+  "integration_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`google_sheets`, `slack`, `salesforce`, `hubspot`, `zoho_bigin`\nonly, required: the id of your integration of that type."
+  },
+  "log_call": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`salesforce` only: log the call on the record, with the summary and recording link. Defaults to false."
+  },
+  "match_field": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`salesforce` only, with `upsert`: the phone field the caller's number is looked up in. Defaults to `Phone`."
+  },
+  "object_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`salesforce`: `Lead` (default), `Contact`, `Account`,\n`Opportunity`, `Case`, `Task` or `Product`. `hubspot`, required:\n`contact`, `company`, `deal` or `ticket`. Both send a fixed set of\nfields for the chosen object, so they take no `extracted_variables`."
+  },
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`cloud_whatsapp` only, required: your Cloud WhatsApp number the message is sent from. Also send `template_id` or `templates`, or nothing is sent."
+  },
+  "recipients": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "format": "email",
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "`email` only, required: the addresses to notify."
+  },
+  "spreadsheet_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`google_sheets` only, required: the id in the sheet's URL, the\npart after `/d/`."
+  },
+  "spreadsheet_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`google_sheets` only: the sheet's name, for display."
+  },
+  "template_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`cloud_whatsapp` only: an approved template on that number."
+  },
+  "template_variables": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "extracted_var": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The key of the extracted variable whose value fills this placeholder."
+     },
+     "index": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The placeholder number, as a string."
+     }
+    }
+   },
+   "allows_unknown_fields": true,
+   "description": "`cloud_whatsapp` only: which extracted variable fills each template placeholder."
+  },
+  "templates": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "always_send": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Send this template after every call, whichever templates the model chooses."
+     },
+     "template_id": {
+      "type": [
+       "integer"
+      ],
+      "allows_unknown_fields": true,
+      "description": "An approved template on the chosen number."
+     },
+     "usage_description": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "When this template should be sent. After the call, the model reads\nthese descriptions to choose which templates fit the conversation."
+     },
+     "variable_mappings": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "object"
+       ],
+       "properties": {
+        "extracted_var": {
+         "type": [
+          "string"
+         ],
+         "allows_unknown_fields": true,
+         "description": "The extracted variable whose value fills this placeholder."
+        },
+        "fallback_value": {
+         "type": [
+          "string"
+         ],
+         "allows_unknown_fields": true,
+         "description": "The value to use when the variable is not extracted."
+        },
+        "index": {
+         "type": [
+          "string"
+         ],
+         "allows_unknown_fields": true,
+         "description": "The placeholder number, as a string."
+        },
+        "mode": {
+         "type": [
+          "string"
+         ],
+         "enum": [
+          "variable",
+          "static"
+         ],
+         "allows_unknown_fields": true,
+         "description": "Which input the dashboard shows for this placeholder. It\ndoes not change the value sent: a `static_value` is used\nfirst, then the extracted variable, then `fallback_value`."
+        },
+        "static_value": {
+         "type": [
+          "string"
+         ],
+         "allows_unknown_fields": true,
+         "description": "A fixed value for this placeholder. When set, it is used\ninstead of the extracted variable."
+        }
+       }
+      },
+      "allows_unknown_fields": true,
+      "description": "How to fill each template placeholder."
+     }
+    },
+    "description": "One Cloud WhatsApp template to send after the call."
+   },
+   "allows_unknown_fields": true,
+   "description": "`cloud_whatsapp` only: one or more templates to send."
+  },
+  "trigger_call_statuses": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "enum": [
+     "completed",
+     "voicemail_detected",
+     "failed",
+     "no-answer",
+     "busy",
+     "canceled"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+  },
+  "type": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "email",
+    "webhook",
+    "omni_crm",
+    "cloud_whatsapp",
+    "workflow",
+    "google_sheets",
+    "slack",
+    "salesforce",
+    "hubspot",
+    "zoho_bigin"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The channel. It cannot change after the action is created:\ndelete it and add a new one. `google_sheets`, `slack`,\n`salesforce`, `hubspot` and `zoho_bigin` deliver through an\naccount connected in the dashboard: pass its id as\n`integration_id` (see List integrations)."
+  },
+  "update_contact": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`zoho_bigin` only: update a matching contact with what the call captured. Defaults to true."
+  },
+  "url": {
+   "type": [
+    "string"
+   ],
+   "format": "uri",
+   "allows_unknown_fields": true,
+   "description": "`webhook` only, required: the endpoint that receives a POST with the call payload."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  },
+  "workflow_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`workflow` only, required: the workflow to run. It must have a published version, or the action is skipped."
+  },
+  "worksheet_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`google_sheets` only: the tab to append to. Defaults to `Sheet1`."
+  }
+ },
+ "description": "One post-call action. `type` picks the channel; send the fields of\nthat channel plus any of the shared ones. `type` is required when\nadding an action; an update sends only the fields it changes."
+}

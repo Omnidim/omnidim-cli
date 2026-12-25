@@ -1,0 +1,43 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "agent_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the agent to attach the phone number to."
+  },
+  "direction": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "inbound",
+    "outbound"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Which agent to set. `inbound` answers calls to the number.\n`outbound` is the agent a bulk call created on this number\nwithout a `bot_id` uses."
+  },
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the phone number to attach."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller accounts only: the client to act on. Omit it to act on your own account."
+  }
+ },
+ "required": [
+  "phone_number_id",
+  "agent_id"
+ ]
+}

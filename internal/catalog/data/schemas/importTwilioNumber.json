@@ -1,0 +1,47 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "account_sid": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Twilio account SID."
+  },
+  "account_token": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Twilio auth token."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional friendly name for the imported number."
+  },
+  "phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Phone number in E.164 format (starting with `+`)."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "phone_number",
+  "account_sid",
+  "account_token"
+ ]
+}

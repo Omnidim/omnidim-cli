@@ -1,0 +1,38 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "blocked": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`true` blocks, `false` restores. Must be a JSON boolean."
+  },
+  "detach_numbers": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Also detach the organization's numbers from their agents.\nOnly with `organization_id` and `blocked: true`."
+  },
+  "organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The client organization whose users are all blocked or restored. Send this or `user_id`, not both."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The client user to block or restore. Send this or `organization_id`, not both."
+  }
+ },
+ "required": [
+  "blocked"
+ ]
+}

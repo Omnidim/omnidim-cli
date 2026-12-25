@@ -1,0 +1,25 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "from_organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child organization to revert credits from."
+  },
+  "minutes": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Number of minutes to revert."
+  }
+ },
+ "required": [
+  "from_organization_id",
+  "minutes"
+ ]
+}

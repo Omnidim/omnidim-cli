@@ -1,0 +1,25 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A name for the key. Must be unique among that user's keys."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the client user who will own the key."
+  }
+ },
+ "required": [
+  "user_id",
+  "name"
+ ]
+}

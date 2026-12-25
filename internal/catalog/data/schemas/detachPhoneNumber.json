@@ -1,0 +1,24 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the phone number to detach."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller accounts only: the client to act on. Omit it to act on your own account."
+  }
+ },
+ "required": [
+  "phone_number_id"
+ ]
+}

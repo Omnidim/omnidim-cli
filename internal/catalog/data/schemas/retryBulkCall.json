@@ -1,0 +1,52 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "dry_run": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`true` dials nothing and returns the counts (`total`, `failed`, `no_conversation`, `by_status`)."
+  },
+  "failure_reasons": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "enum": [
+     "failed",
+     "Failed",
+     "no-answer",
+     "No Answer",
+     "busy",
+     "Busy",
+     "cancelled",
+     "canceled",
+     "voicemail_detected"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Statuses to re-queue. Read only when `retry_strategy` is\n`specific`; for example `no-answer` and `busy`. Ignored when\n`retry_strategy` is `all`."
+  },
+  "retry_strategy": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Which contacts to re-queue. `all` takes everything that did\nnot connect. `specific` re-queues only the statuses listed\nin `failure_reasons`."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ }
+}

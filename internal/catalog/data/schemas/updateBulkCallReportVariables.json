@@ -1,0 +1,63 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  },
+  "variable_config": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "enum_values": {
+      "type": [
+       "array"
+      ],
+      "items": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true
+      },
+      "allows_unknown_fields": true,
+      "description": "With `enum`, the values to count."
+     },
+     "variable_name": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The extracted variable's name, as set on the agent."
+     },
+     "variable_type": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "text",
+       "enum"
+      ],
+      "allows_unknown_fields": true
+     }
+    },
+    "required": [
+     "variable_name"
+    ]
+   },
+   "allows_unknown_fields": true
+  }
+ },
+ "required": [
+  "variable_config"
+ ]
+}

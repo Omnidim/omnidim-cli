@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The `id` of the markup, from the list."
+  }
+ },
+ "required": [
+  "id"
+ ]
+}

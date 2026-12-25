@@ -1,0 +1,72 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "agent_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The agent that answers replies."
+  },
+  "campaign_mode": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "broadcast",
+    "broadcast_reply"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`broadcast_reply` lets the agent answer replies. It needs an agent."
+  },
+  "data_source": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "csv",
+    "webhook"
+   ],
+   "allows_unknown_fields": true
+  },
+  "is_dynamic": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true
+  },
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true
+  },
+  "template_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "An approved template on that number."
+  },
+  "variable_mapping": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Template field to contact field or static text."
+  }
+ },
+ "required": [
+  "name",
+  "phone_number_id",
+  "template_id"
+ ]
+}

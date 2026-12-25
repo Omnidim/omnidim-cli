@@ -1,0 +1,30 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "description": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true
+  },
+  "gender": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "male",
+    "female"
+   ],
+   "allows_unknown_fields": true
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "1 to 100 characters."
+  }
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Rename the workflow."
+  },
+  "ops": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "after": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`add_node`: id of the node to connect the new node to."
+     },
+     "config": {
+      "type": [
+       "object"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`add_node`, `update_node`: the node's settings. The fields come from\n`getWorkflowNodeType`. Send a secret back as `********` to keep the\nstored value."
+     },
+     "from": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`connect`, `disconnect`: id of the node the edge starts at."
+     },
+     "handle": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`add_node`, `connect`, `disconnect`: the output of the source node. Omit for the default output."
+     },
+     "id": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Node id. For `add_node`, lowercase letters, digits and underscores, starting with a letter. It must be new."
+     },
+     "label": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`add_node`, `update_node`: the name shown on the canvas."
+     },
+     "op": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "add_node",
+       "update_node",
+       "move_node",
+       "delete_node",
+       "connect",
+       "disconnect"
+      ],
+      "allows_unknown_fields": true
+     },
+     "position": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "x": {
+        "type": [
+         "number"
+        ],
+        "allows_unknown_fields": true
+       },
+       "y": {
+        "type": [
+         "number"
+        ],
+        "allows_unknown_fields": true
+       }
+      },
+      "description": "`add_node`, `move_node`: canvas position. `add_node` places the node for you if you omit it."
+     },
+     "to": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`connect`, `disconnect`: id of the node the edge ends at."
+     },
+     "type": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`add_node`: a node type from `listWorkflowNodeTypes`."
+     }
+    },
+    "required": [
+     "op"
+    ],
+    "description": "One edit to the draft. Set `op` and the fields that op uses.\n\n| `op` | Fields | Effect |\n|---|---|---|\n| `add_node` | `id`, `type`, `label?`, `config?`, `after?`, `handle?`, `position?` | Adds a node. With `after`, it also connects it to that node (on output `handle`). |\n| `update_node` | `id`, `config?`, `label?` | Merges `config` keys into the node. A `null` value removes a key. |\n| `move_node` | `id`, `position` | Moves a node on the canvas. |\n| `delete_node` | `id` | Deletes a node and its edges. |\n| `connect` | `from`, `to`, `handle?` | Adds an edge. |\n| `disconnect` | `from`, `to`, `handle?` | Removes an edge. |"
+   },
+   "allows_unknown_fields": true
+  },
+  "revision": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The `draft.revision` from your last `getWorkflow` or edit."
+  }
+ },
+ "required": [
+  "revision",
+  "ops"
+ ]
+}

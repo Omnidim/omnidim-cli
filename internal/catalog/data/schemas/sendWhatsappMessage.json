@@ -1,0 +1,108 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "media": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "caption": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true
+    },
+    "media_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The `media_id` from `uploadWhatsappMedia`, uploaded within the last 24 hours."
+    }
+   },
+   "required": [
+    "media_id"
+   ],
+   "description": "Required when `type` is `image` or `document`."
+  },
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number to send from."
+  },
+  "reply_to": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A message id in the same conversation to quote. Not allowed with a template."
+  },
+  "take_over": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Stop the agent answering this conversation and let a person run it."
+  },
+  "template": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "id": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "An approved template on this number, from `listWhatsappTemplates`."
+    },
+    "params": {
+     "type": [
+      "object"
+     ],
+     "allows_unknown_fields": true,
+     "description": "One value per field in the template's `fields`. Keys are\nthose field keys. String, number or null values."
+    }
+   },
+   "required": [
+    "id"
+   ],
+   "description": "Required when `type` is `template`."
+  },
+  "text": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Required when `type` is `text`."
+  },
+  "to": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The customer's number in international format, such as `+15551234567`."
+  },
+  "type": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "text",
+    "template",
+    "image",
+    "document"
+   ],
+   "allows_unknown_fields": true
+  }
+ },
+ "required": [
+  "phone_number_id",
+  "to",
+  "type"
+ ]
+}

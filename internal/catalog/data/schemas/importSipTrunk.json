@@ -1,0 +1,97 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional friendly name for the imported number."
+  },
+  "phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Phone number in E.164 format (starting with `+`)."
+  },
+  "sip_dial_prefix": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Digits added in front of every number dialed through this trunk. See `sip_strip_country_code` for how it combines with the country code."
+  },
+  "sip_host": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "SIP server hostname or IP."
+  },
+  "sip_outbound_proxy": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "RingCentral only, and required there. The outbound proxy from your device's SIP settings, as `host:port`."
+  },
+  "sip_password": {
+   "type": [
+    "string"
+   ],
+   "format": "password",
+   "allows_unknown_fields": true,
+   "description": "SIP authentication password. Required for RingCentral."
+  },
+  "sip_port": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "SIP server port."
+  },
+  "sip_strip_country_code": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When true, the country code is removed from every number dialed through this trunk. When omitted and `sip_dial_prefix` is set, the country code is removed, so send `false` to keep it."
+  },
+  "sip_strip_plus": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When true, strips the leading `+` from the dialed number."
+  },
+  "sip_trunk_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Name for this SIP trunk (must be unique within your account)."
+  },
+  "sip_username": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "SIP authentication username. For RingCentral, send the Authorization ID, not the phone number. Required for RingCentral."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "phone_number",
+  "sip_host",
+  "sip_trunk_name"
+ ]
+}

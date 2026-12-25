@@ -1,0 +1,43 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "company_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Company name. Plain text."
+  },
+  "logo_url": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Public URL of your logo."
+  },
+  "platform_name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Brand name. Your clients' emails show it and their verification calls speak it. Plain text."
+  },
+  "primary_color": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Brand colour as a hex value, for example `#1976d2`."
+  },
+  "real_email": {
+   "type": [
+    "string"
+   ],
+   "format": "email",
+   "allows_unknown_fields": true,
+   "description": "Sender and reply-to address on your clients' emails."
+  }
+ }
+}

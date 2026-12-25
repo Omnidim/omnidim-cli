@@ -1,0 +1,25 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "api_key_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The key's ID, or `0` for the default key the account got at signup."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the client user who owns the key."
+  }
+ },
+ "required": [
+  "user_id",
+  "api_key_id"
+ ]
+}

@@ -1,0 +1,71 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "exotel_account_sid": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Exotel account SID."
+  },
+  "exotel_api_key": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Exotel API key."
+  },
+  "exotel_api_token": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Exotel API token."
+  },
+  "exotel_app_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The Exotel App ID configured for the bot."
+  },
+  "exotel_phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Exotel phone number in E.164 format."
+  },
+  "exotel_subdomain": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Exotel API subdomain, `api.exotel.com` or `api.in.exotel.com`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional friendly name for the imported number."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "exotel_phone_number",
+  "exotel_api_key",
+  "exotel_api_token",
+  "exotel_subdomain",
+  "exotel_account_sid",
+  "exotel_app_id"
+ ]
+}

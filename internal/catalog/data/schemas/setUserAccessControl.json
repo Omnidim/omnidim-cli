@@ -1,0 +1,128 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "dashboard_menu_access": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "access_to_monitor_live_call": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_analytics_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_asr_evaluation_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_billing_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_bots_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_bulk_call_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_call_logs_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_call_simulation_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_integration_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_knowledge_base_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_leads_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_omni_crm_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_phone_number_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_train_with_call_recording_menu_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_voice_cloning_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_whatsapp_flow_enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "is_workflow_access": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    }
+   },
+   "description": "Flags to update. Only pass the flags you want to\nchange. Others are left untouched. Flags outside\nyour reseller's permissions are silently dropped."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child user to update."
+  }
+ },
+ "required": [
+  "user_id",
+  "dashboard_menu_access"
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "custom_variables": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Key-value pairs passed to the agent as context for this\ncall, so the agent can reference them during the\nconversation (e.g. the contact's name or reason for the\ncall). Match these keys to the variables used in your\nagent's welcome message or prompt."
+  },
+  "metadata": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Key-value pairs stored on the contact for your own\ntracking (e.g. CRM or lead IDs). Not shared with the\nagent."
+  },
+  "previous_from_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number that called this person last. With\n`call_back_from_different_number` on, the call goes out\nfrom another number in the pool."
+  },
+  "to_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Contact phone number in international format (e.g., +15551234567)."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "to_number"
+ ]
+}

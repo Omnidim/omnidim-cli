@@ -1,0 +1,31 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "description": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A line under the title."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The page title visitors see."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "name"
+ ]
+}

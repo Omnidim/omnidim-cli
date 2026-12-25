@@ -1,0 +1,31 @@
+name: regen
+on:
+  repository_dispatch:
+    types: [spec-changed]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"
+permissions:
+  contents: read
+jobs:
+  regen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - run: go run ./cmd/catalog
+      - uses: actions/create-github-app-token@v3
+        id: token
+        with:
+          app-id: "4881703"
+          private-key: ${{ secrets.SPEC_BOT_PRIVATE_KEY }}
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ steps.token.outputs.token }}
+          branch: chore/regen-commands
+          delete-branch: true
+          commit-message: "feat: update commands from the API definition"
+          title: "feat: update commands from the API definition"
+          body: The published openapi.yaml changed. This regenerates the commands from it.

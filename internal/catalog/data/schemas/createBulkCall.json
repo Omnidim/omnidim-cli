@@ -1,0 +1,363 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "bot_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Agent that makes the campaign's calls. Any of your numbers can\ncall for it, whatever agent the number has. Leave it out to use\nthe number's outbound agent, else its inbound agent. Required\nwhen the number has no agent."
+  },
+  "call_conditions": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "column": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Key on the contact row to test."
+     },
+     "operator": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "equals",
+       "not_equals",
+       "contains",
+       "greater_than",
+       "less_than"
+      ],
+      "allows_unknown_fields": true,
+      "description": "`contains` is case-insensitive. `greater_than` and\n`less_than` compare numerically, and a row whose value\nis not a number fails the condition rather than\nerroring."
+     },
+     "value": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true
+     }
+    },
+    "required": [
+     "column",
+     "operator",
+     "value"
+    ]
+   },
+   "allows_unknown_fields": true,
+   "description": "Dial only the contacts that match every condition; the rest\nare kept as `Skipped`. See Filtering in the guide below."
+  },
+  "concurrent_call_limit": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Maximum number of concurrent calls allowed."
+  },
+  "contact_list": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "phone_number": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Phone number in international format (e.g., +15551234567)."
+     }
+    },
+    "required": [
+     "phone_number"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Who to call. Each row needs `phone_number`; any other key\nreaches the agent as context for that one call."
+  },
+  "enabled_reschedule_call": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Enable automatic call rescheduling. When enabled the system can reschedule unreachable calls."
+  },
+  "is_dynamic": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A dynamic campaign stays alive accepting contacts via the\nadd-contact webhooks, and `contact_list` becomes optional."
+  },
+  "is_scheduled": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Whether the campaign should be scheduled for future execution."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Name of the bulk call campaign."
+  },
+  "phone_number_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number this campaign calls from. With a `rotation`, the\nrotation numbers dial instead and this one is the standby."
+  },
+  "retry_config": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "auto_retry": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "auto_retry_schedule": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "immediately",
+      "next_day",
+      "scheduled_time"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Deprecated: send `retry_steps`. Still accepted: without\n`retry_steps`, `immediately` becomes a 0-minute step per\nretry, `next_day` a 1-day step per retry, and\n`scheduled_time` a step of `retry_schedule_days` and\n`retry_schedule_hours` per retry (at most 30 days)."
+    },
+    "retry_limit": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Retry attempts, 1 to 10. With `retry_steps` it is\nignored: the number of steps is the number of retries.\nWith the deprecated schedule fields, it is how many\nsteps they become. To disable retries omit it and leave\n`auto_retry` false; never send `0`."
+    },
+    "retry_schedule_days": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Deprecated: send `retry_steps`. Days in each step made from `scheduled_time`."
+    },
+    "retry_schedule_hours": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Deprecated: send `retry_steps`. Hours in each step made from `scheduled_time`."
+    },
+    "retry_steps": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "at": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Time of day, `HH:MM` (24-hour) in\n`daily_stop_timezone`, or in `timezone` when\n`enable_daily_hard_stop` is off. Only on a\n`days` step; `delay: 0` means the same day."
+       },
+       "delay": {
+        "type": [
+         "integer"
+        ],
+        "allows_unknown_fields": true,
+        "description": "How long to wait, in `unit`. `0` retries right away."
+       },
+       "unit": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "minutes",
+         "hours",
+         "days"
+        ],
+        "allows_unknown_fields": true
+       }
+      },
+      "required": [
+       "delay",
+       "unit"
+      ]
+     },
+     "allows_unknown_fields": true,
+     "description": "The retry schedule: one delay per retry, in order.\nRetry 1 waits for the first step, retry 2 for the\nsecond, and so on, and a contact gets one retry per\nstep. Each delay is at most 30 days. A retry that falls\noutside the campaign's daily calling hours waits until\nthey open again. It replaces `retry_limit` and the\ndeprecated `auto_retry_schedule`, `retry_schedule_days`\nand `retry_schedule_hours`.\n\nA `days` step can also name a time of day with `at`:\n`{\"delay\": 1, \"unit\": \"days\", \"at\": \"10:00\"}` is 10:00\nthe next day, and `{\"delay\": 0, \"unit\": \"days\", \"at\":\n\"16:00\"}` the same day at 16:00. The date and time are\nread in the calling window's timezone,\n`daily_stop_timezone`; a campaign without a window\n(`enable_daily_hard_stop` off) uses its `timezone`.\nEach retry counts from the try before it; a time that\nhas already passed moves to the next day."
+    },
+    "retry_unanswered": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "off",
+      "no_reply",
+      "no_reply_or_short",
+      "model"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Also retry calls that connected but got no conversation.\n`no_reply`: the contact never spoke. `no_reply_or_short`:\nthe contact never spoke, or the call lasted at most\n`retry_unanswered_max_seconds`. `model`: the contact\nnever spoke, or post-call analysis read the transcript\nand found no real conversation. Retries follow the same\nretry steps as failed calls."
+    },
+    "retry_unanswered_max_seconds": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Under `no_reply_or_short`, a call this long or shorter\n(in seconds) counts as unanswered."
+    }
+   },
+   "description": "Auto-retry configuration object containing retry settings."
+  },
+  "rotation": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "call_back_from_different_number": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "When on, a repeat call to the same person goes out from\na different number than the one that called them last.\nNeeds two or more numbers in the pool."
+    },
+    "calls_per_number": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Calls before moving on. Used by `fixed_count` and `both`."
+    },
+    "fallback": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "pause",
+      "continue_best"
+     ],
+     "allows_unknown_fields": true,
+     "description": "When every number is unhealthy: `pause` the campaign,\nor `continue_best` with the healthiest one."
+    },
+    "health_threshold": {
+     "type": [
+      "number"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Health score below which a number is rotated away from.\nUsed by `cpr_threshold` and `both`."
+    },
+    "numbers": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "phone_number_id": {
+        "type": [
+         "integer"
+        ],
+        "allows_unknown_fields": true,
+        "description": "One of your numbers, from List phone numbers."
+       },
+       "sequence": {
+        "type": [
+         "integer"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Rotation order. Lowest dials first."
+       }
+      },
+      "required": [
+       "phone_number_id"
+      ]
+     },
+     "allows_unknown_fields": true,
+     "description": "The numbers to rotate across; each must be yours and\nlisted once."
+    },
+    "strategy": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "fixed_count",
+      "cpr_threshold",
+      "both",
+      "none"
+     ],
+     "allows_unknown_fields": true,
+     "description": "When to move to the next number: every\n`calls_per_number` calls, on low health score, both, or\nnever."
+    }
+   },
+   "required": [
+    "numbers"
+   ],
+   "description": "Rotate the campaign across several of your numbers, so no\nsingle number burns out. See Rotation in the guide below."
+  },
+  "save_as_draft": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Store the campaign without dialing; start it later with the\nstart endpoint. See Drafts in the guide below."
+  },
+  "scheduled_datetime": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Scheduled execution time in format `YYYY-MM-DD HH:MM:SS` (required if `is_scheduled` is true)."
+  },
+  "skip_known_invalid_numbers": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When on, a contact is not dialed if the carrier said its\nnumber does not exist, in any campaign of your organization\nin the last 14 days. That contact shows as a failed call\nwith the reason `Invalid number` and is never retried."
+  },
+  "timezone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Timezone for scheduled execution."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "name",
+  "phone_number_id"
+ ]
+}

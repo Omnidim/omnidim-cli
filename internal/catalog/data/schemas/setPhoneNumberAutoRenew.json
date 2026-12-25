@@ -1,0 +1,32 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "auto_renew": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`false` stops renewal, `true` turns it back on. Must be a JSON boolean: a string such as `\"false\"`, a number, or a missing value is refused."
+  },
+  "phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number to switch."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller accounts only: the client to act on. Omit it to act on your own account."
+  }
+ },
+ "required": [
+  "phone_number",
+  "auto_renew"
+ ]
+}

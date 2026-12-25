@@ -1,0 +1,66 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "call_back_from_different_number": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When on, a repeat call to the same person goes out from a\ndifferent number than the one that called them last. Needs\ntwo or more numbers in the pool. Must be `true` or `false`."
+  },
+  "calls_per_number": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Calls before moving on. Used by `fixed_count` and `both`."
+  },
+  "fallback": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "pause",
+    "continue_best"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When every number is unhealthy: `pause` the campaign, or\n`continue_best` with the healthiest one."
+  },
+  "health_threshold": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Health score below which a number is rotated away from.\nUsed by `cpr_threshold` and `both`."
+  },
+  "skip_known_invalid_numbers": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When on, a contact is not dialed if the carrier said its\nnumber does not exist, in any campaign of your organization\nin the last 14 days. Must be `true` or `false`."
+  },
+  "strategy": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "fixed_count",
+    "cpr_threshold",
+    "both",
+    "none"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When to move to the next number: every `calls_per_number`\ncalls, on low health score, both, or never."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ }
+}

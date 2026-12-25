@@ -1,0 +1,38 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The client the markup covers. Leave it out to cover every client."
+  },
+  "percent": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Percent added to your price, from 0 to 300. Booleans and strings are refused."
+  },
+  "product": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "telephony_outbound",
+    "telephony_inbound",
+    "phone_number",
+    "concurrency"
+   ],
+   "allows_unknown_fields": true,
+   "description": "What the markup applies to.\n\n- `telephony_outbound`: outbound telephony, per minute.\n- `telephony_inbound`: inbound telephony, per minute.\n- `phone_number`: the monthly rent of a phone number, at purchase and at every renewal.\n- `concurrency`: each extra concurrent call, per month."
+  }
+ },
+ "required": [
+  "product",
+  "percent"
+ ]
+}

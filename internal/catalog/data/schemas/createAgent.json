@@ -1,0 +1,1754 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "background_track": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Whether to mix the ambient track under the agent's audio."
+    },
+    "name": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "call_center",
+      "filler",
+      "office",
+      "office_1",
+      "restaurant"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Ambient track to mix under the agent."
+    },
+    "tts_volume_reduction": {
+     "type": [
+      "number"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Amount to drop the agent's TTS volume while the ambient track plays, on a 0–1 scale. Helps the voice cut through without raising the overall mix."
+    },
+    "volume": {
+     "type": [
+      "number"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Volume level on a 0–1 scale. Default 0.2."
+    }
+   },
+   "description": "Ambient background noise that plays under the agent's voice."
+  },
+  "call_type": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "Incoming",
+    "Outgoing"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`Incoming` for an agent that answers calls, `Outgoing` for one that places them, spelled exactly so. Any other value, `incoming` included, saves as `Outgoing` and the response lists it in `warnings`."
+  },
+  "context_breakdown": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "body": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Body of the breakdown, the detailed prompt content."
+     },
+     "is_enabled": {
+      "type": [
+       "boolean"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Whether this section is included in the prompt."
+     },
+     "title": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Title of the breakdown."
+     }
+    },
+    "required": [
+     "title",
+     "body"
+    ]
+   },
+   "allows_unknown_fields": true,
+   "description": "The agent's prompt sections, each with `title`, `body` and optional `is_enabled`. Sending them replaces the whole list and rebuilds the prompt from the enabled sections in order: each `title` becomes a `# title` heading on its own line, with its `body` below it, the same layout the dashboard uses. A save without `context_breakdown` leaves the prompt unchanged."
+  },
+  "dynamic_variables": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Key/value map used to substitute placeholders in the agent's\nprompt and welcome message at call time. Reference a variable\nin your prompt with `{{variable_name}}`. Useful for\npersonalising the same agent across many calls."
+  },
+  "end_call": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "condition": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Natural-language condition that triggers ending the call. Only evaluated when `enabled` is true."
+    },
+    "enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Turn ending the call on or off. Leave it out to keep the current setting. `false` also clears `condition` and `message`."
+    },
+    "message": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "What the agent says before hanging up."
+    },
+    "message_prompt": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "LLM prompt used to generate the closing line when `message_type` is `prompt`."
+    },
+    "message_type": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "static",
+      "prompt"
+     ],
+     "allows_unknown_fields": true,
+     "description": "`static` speaks `message` verbatim. `prompt` treats\n`message_prompt` as an LLM instruction and generates a\nfresh closing line each call (useful for matching the\ncaller's language and tone)."
+    }
+   },
+   "description": "Hang up automatically when a condition is met."
+  },
+  "initial_ringing_sound_enabled": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Plays a ringing tone after the call is picked up, until the agent starts speaking."
+  },
+  "is_interruption_allowed": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Global toggle for whether the caller can interrupt the agent mid-sentence at any point in the call."
+  },
+  "is_welcome_message_dynamic": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "When true, the welcome message is treated as a directive the agent uses to generate a tailored greeting for each call, rather than being spoken word for word. When false, the welcome message is spoken exactly as written."
+  },
+  "is_welcome_message_interruption": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Allow the caller to interrupt the welcome message. When false, the agent finishes speaking the welcome before listening."
+  },
+  "language_switch_strategy": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "follow_user",
+    "ask_once_allow_request",
+    "ask_once"
+   ],
+   "allows_unknown_fields": true,
+   "description": "With 2+ languages: `follow_user` (default) follows the caller, `ask_once_allow_request` asks once and switches on request, `ask_once` never switches."
+  },
+  "language_tone_selections": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Accent per language, `{\"\u003clanguage id\u003e\": \u003ctone id or null\u003e}`. Get Agent lists the tones."
+  },
+  "languages": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Languages the agent should support. Pass each language as a display-name string exactly as it appears in the dashboard's language picker. Unrecognized names are skipped, and the request is refused when none is recognized. The order is not kept."
+  },
+  "memory_pool_id": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Caller-memory pool id; `null` turns memory off."
+  },
+  "model": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "model": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The language model to use: a `name` from the LLM providers list, which returns exactly the models your organization can use. Leave it out to use your organization's default model."
+    },
+    "temperature": {
+     "type": [
+      "number"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Controls randomness in the model's output (0.0 to 1.0)."
+    }
+   },
+   "description": "Configuration for the language model."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Name for the agent."
+  },
+  "post_call_actions": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "cloud_whatsapp": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "phone_number_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "The id of your organization's Cloud WhatsApp number the\nmessage is sent from."
+      },
+      "template_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "An approved template on that number. A template that is not\napproved, or that belongs to another number, is refused."
+      },
+      "template_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "extracted_var": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "The key of the extracted variable whose value fills this placeholder."
+         },
+         "index": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "The placeholder number, as a string."
+         }
+        }
+       },
+       "allows_unknown_fields": true,
+       "description": "Which extracted variable fills each template placeholder."
+      },
+      "templates": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "always_send": {
+          "type": [
+           "boolean"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Send this template after every call, whichever templates the model chooses."
+         },
+         "template_id": {
+          "type": [
+           "integer"
+          ],
+          "allows_unknown_fields": true,
+          "description": "An approved template on the chosen number."
+         },
+         "usage_description": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "When this template should be sent. After the call, the model reads\nthese descriptions to choose which templates fit the conversation."
+         },
+         "variable_mappings": {
+          "type": [
+           "array"
+          ],
+          "items": {
+           "type": [
+            "object"
+           ],
+           "properties": {
+            "extracted_var": {
+             "type": [
+              "string"
+             ],
+             "allows_unknown_fields": true,
+             "description": "The extracted variable whose value fills this placeholder."
+            },
+            "fallback_value": {
+             "type": [
+              "string"
+             ],
+             "allows_unknown_fields": true,
+             "description": "The value to use when the variable is not extracted."
+            },
+            "index": {
+             "type": [
+              "string"
+             ],
+             "allows_unknown_fields": true,
+             "description": "The placeholder number, as a string."
+            },
+            "mode": {
+             "type": [
+              "string"
+             ],
+             "enum": [
+              "variable",
+              "static"
+             ],
+             "allows_unknown_fields": true,
+             "description": "Which input the dashboard shows for this placeholder. It\ndoes not change the value sent: a `static_value` is used\nfirst, then the extracted variable, then `fallback_value`."
+            },
+            "static_value": {
+             "type": [
+              "string"
+             ],
+             "allows_unknown_fields": true,
+             "description": "A fixed value for this placeholder. When set, it is used\ninstead of the extracted variable."
+            }
+           }
+          },
+          "allows_unknown_fields": true,
+          "description": "How to fill each template placeholder."
+         }
+        },
+        "description": "One Cloud WhatsApp template to send after the call."
+       },
+       "allows_unknown_fields": true,
+       "description": "One or more templates to send, each with its variable mapping."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "email": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for the email."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in the email body."
+      },
+      "recipients": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "format": "email",
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Email addresses that should receive the notification."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that should fire this action. Omit to\nuse the default (`completed`, `voicemail_detected`).\nPass an explicit list to also include failed calls,\nno-answers, busy signals, etc."
+      }
+     }
+    },
+    "google_sheets": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "integration_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id of your Google Sheets integration."
+      },
+      "spreadsheet_id": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id in the sheet's URL, the part after `/d/`."
+      },
+      "spreadsheet_name": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      },
+      "worksheet_name": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true,
+       "description": "The tab to append to. Defaults to `Sheet1`."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "hubspot": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "integration_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id of your HubSpot integration."
+      },
+      "object_name": {
+       "type": [
+        "string"
+       ],
+       "enum": [
+        "contact",
+        "company",
+        "deal",
+        "ticket"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "omni_crm": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "salesforce": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "action": {
+       "type": [
+        "string"
+       ],
+       "enum": [
+        "create",
+        "upsert"
+       ],
+       "allows_unknown_fields": true,
+       "description": "`upsert` finds the record by the caller's number and updates\nit or creates it. `create` creates a new record every call.\nDefaults to `create`."
+      },
+      "add_note": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Add the call summary as a note on the record. Defaults to false."
+      },
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "integration_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id of your Salesforce integration."
+      },
+      "log_call": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Log the call on the record, with the summary and recording link. Defaults to false."
+      },
+      "match_field": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true,
+       "description": "`upsert` only: the phone field the caller's number is looked up in. Defaults to `Phone`."
+      },
+      "object_name": {
+       "type": [
+        "string"
+       ],
+       "enum": [
+        "Lead",
+        "Contact",
+        "Account",
+        "Opportunity",
+        "Case",
+        "Task",
+        "Product"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Defaults to `Lead`."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "slack": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "channel_id": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true,
+       "description": "The channel id. Send this or `channel_name`."
+      },
+      "channel_name": {
+       "type": [
+        "string"
+       ],
+       "allows_unknown_fields": true,
+       "description": "The channel name. Send this or `channel_id`."
+      },
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "integration_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id of your Slack integration."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "webhook": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for the webhook."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in the webhook body."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that should fire this webhook. Omit to\nuse the default (`completed`, `voicemail_detected`)."
+      },
+      "url": {
+       "type": [
+        "string"
+       ],
+       "format": "uri",
+       "allows_unknown_fields": true,
+       "description": "Endpoint that receives a POST with the call payload."
+      }
+     }
+    },
+    "workflow": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      },
+      "workflow_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "The id of the workflow to run."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    },
+    "zoho_bigin": {
+     "type": [
+      "object"
+     ],
+     "properties": {
+      "create_call_log": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Log the call. Defaults to true."
+      },
+      "create_contact": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Create a contact when no contact matches. Defaults to true."
+      },
+      "enabled": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true
+      },
+      "extracted_variables": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "object"
+        ],
+        "properties": {
+         "key": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Unique identifier for the variable in the post-call payload."
+         },
+         "prompt": {
+          "type": [
+           "string"
+          ],
+          "allows_unknown_fields": true,
+          "description": "Instruction for the model on what to pull out of the conversation."
+         }
+        },
+        "required": [
+         "key",
+         "prompt"
+        ]
+       },
+       "allows_unknown_fields": true,
+       "description": "Variables the model should pull out of the conversation for this action."
+      },
+      "include": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "summary",
+         "extracted_variables",
+         "fullConversation",
+         "sentiment"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Which sections to include in this action."
+      },
+      "integration_id": {
+       "type": [
+        "integer"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Required. The id of your Zoho Bigin integration."
+      },
+      "trigger_call_statuses": {
+       "type": [
+        "array"
+       ],
+       "items": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "completed",
+         "voicemail_detected",
+         "failed",
+         "no-answer",
+         "busy",
+         "canceled"
+        ],
+        "allows_unknown_fields": true
+       },
+       "allows_unknown_fields": true,
+       "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
+      },
+      "update_contact": {
+       "type": [
+        "boolean"
+       ],
+       "allows_unknown_fields": true,
+       "description": "Update a matching contact with what the call captured. Defaults to true."
+      }
+     },
+     "description": "Settings every post-call channel shares."
+    }
+   },
+   "description": "Side effects that fire once the call ends: email, webhook, Omni CRM,\nCloud WhatsApp, a workflow, Google Sheets, Slack, Salesforce, HubSpot\nor Zoho Bigin."
+  },
+  "screening_detection_enabled": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Wait out a phone's call screener on outbound calls."
+  },
+  "timezone": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "IANA timezone for this agent, for example `Asia/Kolkata`. Sets the local date and time the agent works with during calls. If not set, the account timezone is used as fallback. Pass an empty string to clear it."
+  },
+  "transcriber": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "diarize": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Identify different speakers in the transcript."
+    },
+    "first_ideal_message": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "First nudge spoken when the caller goes silent past the\nidle threshold. Set `is_first_ideal_message_dynamic` to\n`true` to have the LLM regenerate this each time."
+    },
+    "interruption_min_words": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Minimum number of words the caller must say before their speech is treated as an interruption. New agents start at 3."
+    },
+    "is_first_ideal_message_dynamic": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "When true, `first_ideal_message` is treated as a prompt and the LLM generates a fresh nudge each call."
+    },
+    "is_second_ideal_message_dynamic": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "When true, `second_ideal_message` is treated as a prompt and the LLM generates a fresh nudge each call."
+    },
+    "language": {
+     "type": [
+      "string",
+      "array"
+     ],
+     "items": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true
+     },
+     "allows_unknown_fields": true,
+     "description": "Language code for the transcriber. Format and supported\nvalues depend on the provider (e.g. `en-US` for Deepgram,\n`hi-IN` for Sarvam). `soniox` takes a list of codes, such as\n`[\"en\", \"hi\"]`, and an empty list detects the language. Saved only when `provider` is in the\nsame request and is `deepgram_stream`, `cartesia`, `sarvam`\nor `soniox`."
+    },
+    "max_call_duration_in_sec": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Hard upper bound on call length in seconds. The agent will end the call once this is reached."
+    },
+    "model": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Transcription model for the selected provider. For\n`deepgram_stream` this is `nova-3` or `nova-2`. Saved only\nfor `deepgram_stream`, `cartesia` and `sarvam`, and only\nwhen `provider` is in the same request."
+    },
+    "noise_reduction_mode": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "standard",
+      "advanced"
+     ],
+     "allows_unknown_fields": true,
+     "description": "How noise reduction works when it is on. `standard` removes background noise and keeps every voice on the call. `advanced` also removes other voices to focus on one primary speaker, which helps in noisy places but can cut out some words. New agents start on `standard`."
+    },
+    "numerals": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Convert numbers from words to digits."
+    },
+    "provider": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The speech-to-text provider to use: a `name` from the STT providers list, which returns the ones your organization can use. Leave it out to use your organization's default transcriber."
+    },
+    "punctuate": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Add punctuation to the transcript."
+    },
+    "second_ideal_message": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Second nudge spoken if silence continues after the first."
+    },
+    "should_apply_noise_reduction": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Reduce background noise on the inbound audio stream before transcription."
+    },
+    "silence_timeout_ms": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Silence timeout in milliseconds."
+    },
+    "smart_format": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Apply smart formatting to the transcript."
+    }
+   },
+   "description": "Configuration for the speech-to-text transcriber."
+  },
+  "transfer": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "custom_api_enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Transfer through your Custom API integration."
+    },
+    "enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true
+    },
+    "transfer_options": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "backup_numbers": {
+        "type": [
+         "array"
+        ],
+        "items": {
+         "type": [
+          "string"
+         ],
+         "allows_unknown_fields": true
+        },
+        "allows_unknown_fields": true,
+        "description": "Backup numbers for when the primary does not answer.\nWhether they are tried depends on the carrier: some\nnumbers bought through OmniDimension in India take one\ntransfer number only, so only `number` is dialed. Check\n`transfer.dialed` on the call log to see what was dialed."
+       },
+       "number": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Primary phone number to transfer to. Include country code with leading `+`."
+       },
+       "transfer_condition": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Natural-language condition that triggers this transfer option."
+       },
+       "transfer_message": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "Message the agent says to the caller before executing the transfer."
+       },
+       "type": {
+        "type": [
+         "string"
+        ],
+        "enum": [
+         "static",
+         "dynamic"
+        ],
+        "allows_unknown_fields": true,
+        "description": "`static` transfers to `number`. `dynamic` lets the agent\npick a number at runtime based on the conversation."
+       }
+      },
+      "required": [
+       "number",
+       "transfer_condition",
+       "transfer_message"
+      ]
+     },
+     "allows_unknown_fields": true,
+     "description": "Where to transfer the call and under what condition. The first matching condition wins. In an agent update, sending this list replaces all saved options. Omit it to keep them unchanged, or send an empty array to clear them."
+    }
+   },
+   "description": "Conditional call transfer to a human agent or another number."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  },
+  "voice": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "provider": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The voice provider to use: the `service` of a voice from the voices list, which returns only voices your organization can use. Send `voice_id` alongside it. `provider=featured` lists OmniDimension voices. An agent created without `voice` gets the platform default, a Cartesia voice, which every account can use."
+    },
+    "speech_speed": {
+     "type": [
+      "number"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Playback speed multiplier for the agent's voice. 1.0 is normal speed."
+    },
+    "voice_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The provider's voice identifier, returned in the `name` field of the voices list (not the numeric `id`). Takes effect when `provider` is sent alongside it."
+    }
+   },
+   "description": "Configuration for the text-to-speech voice. `provider` and `voice_id` identify the voice together, so send both to change it. `provider` on its own is not accepted, and a `voice_id` on its own leaves the voice as it was. The other fields here apply independently. Leave out `provider` and `voice_id` to use your organization's default voice."
+  },
+  "voicemail": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Detect voicemail and leave your message instead of speaking to a machine."
+    },
+    "message": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Message to leave when voicemail is detected."
+    }
+   },
+   "description": "Voicemail / answering-machine handling for outbound calls. Set this with the nested object shown here; the agent object returns these values as the flat fields `voicemail_enabled` and `voicemail_message`. Voicemail detection is turned on per account. If it is off for yours, ask OmniDimension support to turn it on."
+  },
+  "web_search": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "enabled": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Enable or disable web search functionality."
+    },
+    "provider": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "DuckDuckGo",
+      "openAI"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The search provider to use."
+    }
+   },
+   "description": "Configuration for web search capabilities."
+  },
+  "welcome_message": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Initial message the agent will say when answering a call."
+  }
+ },
+ "required": [
+  "name",
+  "context_breakdown"
+ ],
+ "description": "Agent configuration."
+}

@@ -1,0 +1,14 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "payload": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The trigger data. Nodes read it as `{{ context.\u003ctrigger id\u003e.\u003cfield\u003e }}`. See `output_example` of the trigger node type for its shape."
+  }
+ }
+}

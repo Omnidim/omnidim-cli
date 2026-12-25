@@ -1,0 +1,37 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "file": {
+   "type": [
+    "string"
+   ],
+   "format": "binary",
+   "allows_unknown_fields": true,
+   "description": "The file to upload."
+  },
+  "phone_number_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number that will send the file."
+  },
+  "type": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "image",
+    "document"
+   ],
+   "allows_unknown_fields": true
+  }
+ },
+ "required": [
+  "phone_number_id",
+  "type",
+  "file"
+ ]
+}

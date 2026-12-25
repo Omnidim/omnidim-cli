@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "event_type_uri": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "One of the account's active event types, from List Calendly event types."
+  }
+ },
+ "required": [
+  "event_type_uri"
+ ]
+}

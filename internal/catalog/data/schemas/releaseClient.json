@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The client organization to release."
+  }
+ },
+ "required": [
+  "organization_id"
+ ]
+}

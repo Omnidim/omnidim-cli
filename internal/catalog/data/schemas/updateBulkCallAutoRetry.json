@@ -1,0 +1,135 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "auto_retry": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Turn auto retry on or off."
+  },
+  "auto_retry_schedule": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "immediately",
+    "next_day",
+    "scheduled_time"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Deprecated: send `retry_steps`. When a retry dials. Needed without `retry_steps`."
+  },
+  "retry_limit": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "How many times to retry a contact. Needed without `retry_steps`."
+  },
+  "retry_on": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "enum": [
+     "no-answer",
+     "busy",
+     "failed",
+     "cancelled",
+     "voicemail_detected"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Which call outcomes auto retry calls again."
+  },
+  "retry_schedule_days": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Deprecated: send `retry_steps`. With `scheduled_time`, days to wait. Needed without `retry_steps`."
+  },
+  "retry_schedule_hours": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Deprecated: send `retry_steps`. With `scheduled_time`, hours to wait. Needed without `retry_steps`."
+  },
+  "retry_steps": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "at": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Time of day, `HH:MM` (24-hour), on a `days` step only,\nread in `daily_stop_timezone` (the campaign's `timezone`\nwhen `enable_daily_hard_stop` is off). A time that has\nalready passed moves to the next day."
+     },
+     "delay": {
+      "type": [
+       "integer"
+      ],
+      "allows_unknown_fields": true
+     },
+     "unit": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "minutes",
+       "hours",
+       "days"
+      ],
+      "allows_unknown_fields": true
+     }
+    }
+   },
+   "allows_unknown_fields": true,
+   "description": "One entry per retry, each with its own wait. Replaces `retry_limit` and the schedule."
+  },
+  "retry_unanswered": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "off",
+    "no_reply",
+    "no_reply_or_short",
+    "model"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Which connected calls with no conversation are also retried. `off` retries none."
+  },
+  "retry_unanswered_max_seconds": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Under `no_reply_or_short`, a call this long or shorter (in seconds) counts as unanswered."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "auto_retry"
+ ]
+}

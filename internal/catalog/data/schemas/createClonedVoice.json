@@ -1,0 +1,65 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "clip": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Base64-encoded audio, 1 KB to 25 MB (MP3, WAV or WebM)."
+  },
+  "consent": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Required and must be `true`: you confirm you have the right\nto clone this voice."
+  },
+  "description": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional description."
+  },
+  "filename": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Optional original filename, for your reference."
+  },
+  "gender": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "male",
+    "female"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The voice's gender. Defaults to `female`."
+  },
+  "language": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A short language code for the voice. Defaults to `en`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A name for the cloned voice, 1 to 100 characters."
+  }
+ },
+ "required": [
+  "name",
+  "clip",
+  "consent"
+ ]
+}

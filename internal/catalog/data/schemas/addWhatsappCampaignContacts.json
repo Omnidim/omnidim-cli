@@ -1,0 +1,63 @@
+{
+ "any_of": [
+  {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "contact_name": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "A name for your team. `name` works too."
+    },
+    "phone_number": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The customer's number in international format, such as `+15551234567`."
+    }
+   },
+   "required": [
+    "phone_number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "One contact. `phone_number` is required. Any other key is kept on the\ncontact and can fill a template parameter through `variable_mapping`."
+  },
+  {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "contact_name": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "A name for your team. `name` works too."
+     },
+     "phone_number": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The customer's number in international format, such as `+15551234567`."
+     }
+    },
+    "required": [
+     "phone_number"
+    ],
+    "allows_unknown_fields": true,
+    "description": "One contact. `phone_number` is required. Any other key is kept on the\ncontact and can fill a template parameter through `variable_mapping`."
+   },
+   "allows_unknown_fields": true
+  }
+ ],
+ "description": "One contact object, or an array of 1 to 500."
+}

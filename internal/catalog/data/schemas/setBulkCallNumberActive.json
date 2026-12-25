@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "is_active": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`false` pauses the number, `true` resumes it."
+  }
+ },
+ "required": [
+  "is_active"
+ ]
+}

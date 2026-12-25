@@ -1,0 +1,25 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "child_organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child organization to update."
+  },
+  "new_limit": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The desired absolute concurrent call limit (must be `\u003e= 0`)."
+  }
+ },
+ "required": [
+  "child_organization_id",
+  "new_limit"
+ ]
+}

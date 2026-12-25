@@ -1,0 +1,38 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "child_organization_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the child organization to revert credits from. Required when `is_revert` is `true`."
+  },
+  "cost_per_min": {
+   "type": [
+    "number"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Rate per minute for a forward transfer (e.g. `0.20`). Not required when `is_revert` is `true`."
+  },
+  "is_revert": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Set to `true` to calculate a revert instead of a forward transfer."
+  },
+  "minutes": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Number of minutes to calculate for."
+  }
+ },
+ "required": [
+  "minutes"
+ ]
+}

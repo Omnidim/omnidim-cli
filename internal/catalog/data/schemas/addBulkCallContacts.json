@@ -1,0 +1,62 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "contacts": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "object"
+    ],
+    "properties": {
+     "custom_variables": {
+      "type": [
+       "object"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Passed to the agent as context for this call, so it\ncan use them in the conversation."
+     },
+     "metadata": {
+      "type": [
+       "object"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Stored with the contact and returned on its row in\nBulk call results. Not shown to the agent."
+     },
+     "previous_from_number": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "The number that called this person last. With\n`call_back_from_different_number` on, the call goes\nout from another number in the pool."
+     },
+     "to_number": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true,
+      "description": "Number to call, in international format."
+     }
+    },
+    "required": [
+     "to_number"
+    ]
+   },
+   "allows_unknown_fields": true,
+   "description": "Each row needs `to_number`. Note this differs from the\n`contact_list` on Create bulk call, which uses\n`phone_number` and takes loose keys: here the variables go\nin an explicit `custom_variables` object."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  }
+ },
+ "required": [
+  "contacts"
+ ]
+}

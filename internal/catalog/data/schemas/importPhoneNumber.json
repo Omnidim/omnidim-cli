@@ -1,0 +1,281 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "agent_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The agent that answers the number. Leave it out to attach one later with `/phone_number/attach`."
+  },
+  "exotel": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "account_sid": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Account SID, from API Credentials in Exotel."
+    },
+    "api_key": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "API key, from API Credentials in Exotel."
+    },
+    "api_token": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "API token, from API Credentials in Exotel."
+    },
+    "app_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The ID of the call flow you attached to the number."
+    },
+    "subdomain": {
+     "type": [
+      "string"
+     ],
+     "enum": [
+      "api.exotel.com",
+      "api.in.exotel.com"
+     ],
+     "allows_unknown_fields": true,
+     "description": "The API subdomain shown in API Credentials."
+    }
+   },
+   "required": [
+    "account_sid",
+    "api_key",
+    "api_token",
+    "subdomain",
+    "app_id"
+   ],
+   "description": "Send this when `provider` is `exotel`."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your own name for the number. The number itself is used when you leave it out."
+  },
+  "phone_number": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number as `+`, country code and number, with no spaces."
+  },
+  "provider": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "twilio",
+    "exotel",
+    "ringcentral",
+    "voicelink",
+    "vobiz",
+    "sip"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Who the number is with. Use `sip` for any provider that has no name of its own here."
+  },
+  "ringcentral": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "authorization_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Authorization ID of the device. It is not the phone number or the extension."
+    },
+    "outbound_proxy": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Outbound proxy for your region, as `host:port`."
+    },
+    "password": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "SIP password from the same page. It is not your RingCentral login password."
+    }
+   },
+   "required": [
+    "authorization_id",
+    "password",
+    "outbound_proxy"
+   ],
+   "description": "Send this when `provider` is `ringcentral`."
+  },
+  "sip": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "dial_prefix": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Digits your provider wants in front of every number dialed."
+    },
+    "host": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Host name or IP address of the SIP trunk."
+    },
+    "password": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "Password, if the trunk needs one."
+    },
+    "port": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Port of the SIP trunk."
+    },
+    "strip_country_code": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Send true to remove the country code from each number dialed. When you leave it out and set a `dial_prefix`, the country code is removed, so send false to keep it."
+    },
+    "strip_plus": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Send true to remove the leading `+` from each number dialed."
+    },
+    "trunk_name": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Your own name for the trunk. The name of the number is used when you leave it out."
+    },
+    "username": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Username, if the trunk needs one."
+    }
+   },
+   "required": [
+    "host"
+   ],
+   "description": "Send this when `provider` is `sip`."
+  },
+  "twilio": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "account_sid": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Account SID, from the Twilio Console dashboard."
+    },
+    "auth_token": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "Auth Token, from the same page as the Account SID."
+    }
+   },
+   "required": [
+    "account_sid",
+    "auth_token"
+   ],
+   "description": "Send this when `provider` is `twilio`."
+  },
+  "user_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+  },
+  "vobiz": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "auth_id": {
+     "type": [
+      "string"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Auth ID, from the Vobiz console dashboard."
+    },
+    "auth_token": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "Auth Token, from the same page as the Auth ID."
+    },
+    "move": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Send true to take over a number that another app or trunk in your Vobiz account uses today."
+    }
+   },
+   "required": [
+    "auth_id",
+    "auth_token"
+   ],
+   "description": "Send this when `provider` is `vobiz`."
+  },
+  "voicelink": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Voicelink needs no details, so you can leave this out."
+  }
+ },
+ "required": [
+  "provider",
+  "phone_number"
+ ]
+}

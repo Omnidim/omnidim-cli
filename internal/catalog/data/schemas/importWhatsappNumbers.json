@@ -1,0 +1,46 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "access_token": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "A Meta access token that never expires, with both WhatsApp permissions. Stored, never returned."
+  },
+  "app_secret": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your Meta app's secret. Turns on replies. Stored, never returned."
+  },
+  "phone_number_ids": {
+   "type": [
+    "array"
+   ],
+   "items": {
+    "type": [
+     "string"
+    ],
+    "allows_unknown_fields": true
+   },
+   "allows_unknown_fields": true,
+   "description": "Meta's ids for the numbers to connect, as Preview numbers lists them."
+  },
+  "waba_id": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Your WhatsApp Business Account id, from WhatsApp Manager."
+  }
+ },
+ "required": [
+  "waba_id",
+  "access_token",
+  "phone_number_ids"
+ ]
+}

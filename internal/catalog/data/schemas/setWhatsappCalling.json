@@ -1,0 +1,17 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "enabled": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`true` to turn calling on, `false` to turn it off."
+  }
+ },
+ "required": [
+  "enabled"
+ ]
+}

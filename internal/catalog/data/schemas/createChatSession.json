@@ -1,0 +1,42 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "agent_id": {
+   "type": [
+    "integer"
+   ],
+   "allows_unknown_fields": true,
+   "description": "ID of the agent to chat with."
+  },
+  "custom_variables": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Variables that personalize the conversation, as on a call."
+  },
+  "mode": {
+   "type": [
+    "string"
+   ],
+   "enum": [
+    "live",
+    "test"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`live` for your customers (real tools and post-call actions), `test` to check the agent (scripted tools, nothing delivered)."
+  },
+  "tool_results": {
+   "type": [
+    "object"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Test chats only. What each of the agent's tools returns, keyed by\ntool name. The agent sees the value as the tool's result. Script a\nfailure as `{\"status\": \"error\", \"error\": \"\u003cshort_code\u003e\"}`. A tool you\nleave out returns `{\"status\": \"ok\", \"data\": {}}`."
+  }
+ },
+ "required": [
+  "agent_id"
+ ]
+}

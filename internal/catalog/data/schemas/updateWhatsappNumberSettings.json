@@ -1,0 +1,123 @@
+{
+ "type": [
+  "object"
+ ],
+ "properties": {
+  "acknowledge_voice_charges": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`true` to accept the voice note rate when turning `voice` on."
+  },
+  "agent_replies": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "Whether the agent answers customers' messages on this number."
+  },
+  "automation": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "commands": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "object"
+      ],
+      "properties": {
+       "description": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true
+       },
+       "name": {
+        "type": [
+         "string"
+        ],
+        "allows_unknown_fields": true,
+        "description": "The command without `/`, no spaces."
+       }
+      },
+      "required": [
+       "name",
+       "description"
+      ]
+     },
+     "allows_unknown_fields": true,
+     "description": "Up to 30 commands a customer can type after `/`."
+    },
+    "prompts": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "string"
+      ],
+      "allows_unknown_fields": true
+     },
+     "allows_unknown_fields": true,
+     "description": "Up to 4 welcome prompts a customer can tap to start."
+    }
+   },
+   "description": "Welcome prompts and commands customers see when they open a chat (Meta Cloud numbers only)."
+  },
+  "name": {
+   "type": [
+    "string"
+   ],
+   "allows_unknown_fields": true,
+   "description": "The number's name in your workspace. WhatsApp's display name does not change."
+  },
+  "touches": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "buttons": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Let the agent send a tap-to-call button, or ask for a location or a phone number."
+    },
+    "quote": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Send each reply as a reply to the message it answers."
+    },
+    "react": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Let the agent react to a message with an emoji."
+    },
+    "typing": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Mark the customer's message read and show typing while the agent writes."
+    },
+    "voice": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Let the agent reply with voice notes. Billed per second of audio; needs `acknowledge_voice_charges`."
+    }
+   },
+   "description": "Reply touches to turn on or off; send only the ones to change. Meta\nCloud numbers only."
+  }
+ }
+}
