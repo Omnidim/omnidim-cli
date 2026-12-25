@@ -36,7 +36,9 @@ func (a *app) guide(cmd *cobra.Command, _ []string) error {
 		return exit.Input("setup cannot do a dry run", "See what it would add with `omnidim setup agent --dry-run`.")
 	}
 	ctx := cmd.Context()
-	a.printLogo()
+	if os.Getenv("OMNIDIM_LOGO_SHOWN") == "" {
+		a.printLogo()
+	}
 	defer a.explainOldVariable()
 	for _, step := range []struct {
 		title string
@@ -153,7 +155,6 @@ func (a *app) agentStep(ctx context.Context) error {
 	if err != nil || !yes {
 		return err
 	}
-	a.note("Adding. This can take a few minutes...")
 	results, failed := a.addTo(ctx, found)
 	if ctx.Err() != nil {
 		return exit.Stopped()
@@ -261,9 +262,6 @@ func (a *app) setupAgent() *cobra.Command {
 			if len(chosen) == 0 {
 				return exit.Input("no coding agent found on this computer", "For any agent that reads the shared skills folder, run `omnidim setup agent skills`.")
 			}
-			if !a.dryRun {
-				a.note("Adding. This can take a few minutes...")
-			}
 			results, failed := a.addTo(cmd.Context(), chosen)
 			if cmd.Context().Err() == nil && !a.dryRun {
 				a.printSignIn(chosen, results)
@@ -325,8 +323,26 @@ func (a *app) addTo(ctx context.Context, agents []codingAgent) (map[string]strin
 			finished <- outcome{agent, err}
 		}()
 	}
-	for range agents {
-		done := <-finished
+	names := make([]string, len(agents))
+	for i, agent := range agents {
+		names[i] = agent.name
+	}
+	shown := a.showProgress(names)
+	redraw, stop := shown.redraws()
+	defer stop()
+	for len(results) < len(agents) {
+		var done outcome
+		select {
+		case <-redraw:
+			shown.draw()
+			continue
+		case done = <-finished:
+		}
+		if done.err == nil || errors.Is(done.err, errAlreadyThere) {
+			shown.end(done.agent.name, "✓")
+		} else {
+			shown.end(done.agent.name, "✗")
+		}
 		switch {
 		case done.err == nil:
 			results[done.agent.id] = "added"

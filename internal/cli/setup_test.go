@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -159,6 +160,67 @@ func TestTheStepsToRemoveAnOldKeyFitTheComputer(t *testing.T) {
 		if command, _ := removeVariable(system); command != want {
 			t.Errorf("%s: %s", system, command)
 		}
+	}
+}
+
+func TestSetupLeavesOutALogoTheInstallerAlreadyShowed(t *testing.T) {
+	for shown, want := range map[string]bool{"": true, "1": false} {
+		r := newRig(t)
+		toolFolder(t)
+		t.Setenv("OMNIDIM_LOGO_SHOWN", shown)
+		r.person, r.input = true, "\n"
+		r.answer = func(received) (int, string) { return 200, `{"organization":{"name":"Acme"},"bots":[{"id":9}]}` }
+		if _, out, errs := r.run("setup"); strings.Contains(out+errs, "DIMENSION") != want {
+			t.Errorf("OMNIDIM_LOGO_SHOWN=%q: %s%s", shown, out, errs)
+		}
+	}
+}
+
+func TestAddingShowsEachAgentAsItFinishes(t *testing.T) {
+	for name, live := range map[string]bool{"at a terminal": true, "in a script": false} {
+		t.Run(name, func(t *testing.T) {
+			newRig(t)
+			folder := toolFolder(t)
+			fakeTool(t, folder, "codex", "exit 0")
+			fakeTool(t, folder, "gemini", "sleep 1")
+			fakeTool(t, folder, "grok", "echo no network >&2; exit 1")
+			var shown bytes.Buffer
+			typing := "untouched"
+			streams := Streams{In: strings.NewReader(""), Out: io.Discard, Err: &shown}
+			if live {
+				streams.Interactive, streams.Width, streams.Colour = true, 80, true
+				streams.HideTyping = func() func() {
+					typing = "hidden"
+					return func() { typing = "shown again" }
+				}
+			}
+			Run(context.Background(), []string{"setup", "agent"}, streams)
+			screen := shown.String()
+			codex, gemini := strings.Index(screen, "✓ Codex"), strings.Index(screen, "✓ Gemini CLI")
+			if live {
+				screen = regexp.MustCompile("\x1b\\[[0-9;?]*[A-Za-z]").ReplaceAllString(screen, "")
+				codex, gemini = strings.Index(screen, "✓ Codex"), strings.Index(screen, "✓ Gemini CLI")
+				if waiting := strings.Index(screen, "Gemini CLI"); waiting < 0 || waiting > codex {
+					t.Errorf("did not show Gemini CLI while it was waiting: %s", screen)
+				}
+				if typing != "shown again" {
+					t.Errorf("typing was %s", typing)
+				}
+				if moves := strings.Count(screen, "Gemini CLI"); moves < 6 {
+					t.Errorf("redrew the waiting agent only %d times in a second", moves)
+				}
+			} else {
+				if strings.Contains(screen, "\x1b") {
+					t.Errorf("sent terminal codes to a script: %q", screen)
+				}
+				if !strings.HasPrefix(screen, "Adding it to ") {
+					t.Errorf("stayed silent until the first agent finished: %s", screen)
+				}
+			}
+			if codex < 0 || gemini < codex || !strings.Contains(screen, "✗ Grok Build") {
+				t.Errorf("did not show each agent as it finished: %s", screen)
+			}
+		})
 	}
 }
 
