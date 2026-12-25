@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"os"
 	"runtime"
 	"strings"
 
@@ -183,6 +184,9 @@ func (a *app) logout() *cobra.Command {
 
 func (a *app) status() *cobra.Command {
 	return &cobra.Command{Use: "status", Short: "Show the account you are signed in to and its balance", Args: noValues, RunE: func(cmd *cobra.Command, _ []string) error {
+		if a.dryRun {
+			return exit.Input("status cannot do a dry run", "It only reads your account, so it is safe to run.")
+		}
 		client, err := a.client()
 		if err != nil {
 			return err
@@ -205,6 +209,9 @@ func (a *app) status() *cobra.Command {
 
 func (a *app) doctor() *cobra.Command {
 	return &cobra.Command{Use: "doctor", Short: "Find what is wrong with your setup", Args: noValues, RunE: func(cmd *cobra.Command, _ []string) error {
+		if a.dryRun {
+			return exit.Input("doctor cannot do a dry run", "It only reads your account, so it is safe to run.")
+		}
 		base, err := api.BaseURL()
 		if err != nil {
 			return err
@@ -289,10 +296,12 @@ func noValues(cmd *cobra.Command, args []string) error {
 }
 
 func (a *app) showLogout() error {
-	_, saved, err := credentials.Saved()
+	path, err := credentials.Path()
 	if err != nil {
 		return err
 	}
+	_, err = os.Stat(path)
+	saved := err == nil
 	if a.json {
 		return a.printJSON(map[string]any{"would_remove": saved})
 	}

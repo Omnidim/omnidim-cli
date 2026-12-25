@@ -231,6 +231,36 @@ func TestADryRunLeavesTheSavedSignInAlone(t *testing.T) {
 	}
 }
 
+func TestStatusAndDoctorSendNothingInADryRun(t *testing.T) {
+	for _, command := range []string{"status", "doctor"} {
+		r := newRig(t)
+		if code, _, errs := r.run(command, "--dry-run"); code != 3 || !strings.Contains(errs, "only reads") {
+			t.Errorf("%s: exit %d: %s", command, code, errs)
+		}
+		if len(r.requests) != 0 {
+			t.Errorf("%s sent %d requests", command, len(r.requests))
+		}
+	}
+}
+
+func TestADryRunShowsThatLogoutRemovesAnEmptyFile(t *testing.T) {
+	r := newRig(t)
+	t.Setenv("OMNIDIM_API_KEY", "")
+	path := filepath.Join(os.Getenv("HOME"), ".config", "omnidim", "credentials")
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, out, _ := r.run("logout", "--dry-run", "--json"); !strings.Contains(out, `"would_remove": true`) {
+		t.Errorf("dry run: %s", out)
+	}
+	if _, out, _ := r.run("logout", "--json"); !strings.Contains(out, `"removed": true`) {
+		t.Errorf("logout: %s", out)
+	}
+}
+
 func TestLoginSavesOnlyAKeyThatWorks(t *testing.T) {
 	r := newRig(t)
 	t.Setenv("OMNIDIM_API_KEY", "")
