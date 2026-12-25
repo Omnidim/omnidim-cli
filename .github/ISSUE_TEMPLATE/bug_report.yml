@@ -1,0 +1,25 @@
+name: Bug report
+description: Something in the omnidim command does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Diagnostics
+      description: Output of `omnidim doctor`. Read it before you post it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran. Remove keys, phone numbers and names.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true

@@ -53,7 +53,7 @@ func BaseURL() (string, error) {
 	}
 	address := net.ParseIP(parsed.Hostname())
 	local := parsed.Hostname() == "localhost" || (address != nil && address.IsLoopback())
-	if parsed.Scheme != "https" && !(parsed.Scheme == "http" && local) {
+	if parsed.Scheme != "https" && (parsed.Scheme != "http" || !local) {
 		return "", exit.Input("OMNIDIM_BASE_URL must start with https://", "Plain http would send your API key unprotected.")
 	}
 	return raw, nil
@@ -132,7 +132,7 @@ func (c *Client) once(ctx context.Context, r Request) ([]byte, time.Duration, er
 		}
 		return nil, 0, unreachable(r, err)
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
 		return nil, 0, unreachable(r, err)

@@ -70,7 +70,7 @@ func readSource(source string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 	if response.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s answered %s", source, response.Status)
 	}
@@ -193,20 +193,21 @@ func (s spec) operation(method, path string, item, raw node) (catalog.Operation,
 	op.ResponseFields = s.recordFields(raw)
 	body := s.resolve(raw["requestBody"])
 	content := child(body, "content")
-	for _, kind := range sortedKeys(content) {
-		op.ContentType = kind
-		schema := s.schema(child(content, kind)["schema"], nil)
-		for _, name := range sortedKeys(schema.Properties) {
-			property := schema.Properties[name]
-			field := catalog.Field{Name: name, In: "body", Type: primary(property), Required: slices.Contains(schema.Required, name), Enum: enumText(property.Enum), Description: property.Description, Secret: property.Format == "password", Base64: property.Format == "base64", Binary: property.Format == "binary"}
-			if property.Items != nil {
-				field.ItemType = primary(property.Items)
-			}
-			op.Fields = append(op.Fields, field)
-		}
-		return op, schema
+	kinds := sortedKeys(content)
+	if len(kinds) == 0 {
+		return op, nil
 	}
-	return op, nil
+	op.ContentType = kinds[0]
+	schema := s.schema(child(content, op.ContentType)["schema"], nil)
+	for _, name := range sortedKeys(schema.Properties) {
+		property := schema.Properties[name]
+		field := catalog.Field{Name: name, In: "body", Type: primary(property), Required: slices.Contains(schema.Required, name), Enum: enumText(property.Enum), Description: property.Description, Secret: property.Format == "password", Base64: property.Format == "base64", Binary: property.Format == "binary"}
+		if property.Items != nil {
+			field.ItemType = primary(property.Items)
+		}
+		op.Fields = append(op.Fields, field)
+	}
+	return op, schema
 }
 
 func (s spec) field(name, in string, required bool, rawSchema any, description string) catalog.Field {

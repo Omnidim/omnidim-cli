@@ -78,12 +78,9 @@ func Save(value string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer os.Remove(temporary.Name())
-	if _, err := temporary.WriteString(value + "\n"); err != nil {
-		temporary.Close()
-		return "", err
-	}
-	if err := temporary.Close(); err != nil {
+	defer func() { _ = os.Remove(temporary.Name()) }()
+	_, writeErr := temporary.WriteString(value + "\n")
+	if err := errors.Join(writeErr, temporary.Close()); err != nil {
 		return "", err
 	}
 	return path, os.Rename(temporary.Name(), path)

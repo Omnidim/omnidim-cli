@@ -1,7 +1,8 @@
 version: 2
 project_name: omnidim
 builds:
-  - env: [CGO_ENABLED=0]
+  - main: ./cmd/omnidim
+    env: [CGO_ENABLED=0]
     goos: [darwin, linux, windows]
     goarch: [amd64, arm64]
     flags: [-trimpath]
@@ -15,3 +16,7 @@ archives:
         formats: [zip]
 checksum:
   name_template: checksums.txt
+changelog:
+  disable: true
+release:
+  mode: keep-existing

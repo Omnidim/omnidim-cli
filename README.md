@@ -7,8 +7,10 @@ Build voice AI agents and make phone calls from your terminal.
 1. Install it on macOS or Linux:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/Omnidim/omnidim-cli/main/install.sh | sh
+   curl -fsSL https://raw.githubusercontent.com/Omnidim/omnidim-cli/main/script/install.sh | sh
    ```
+
+   On Windows, download the zip from [releases](https://github.com/Omnidim/omnidim-cli/releases). With Go installed, run `go install github.com/Omnidim/omnidim-cli/cmd/omnidim@latest`.
 
 2. Sign in with a key from [API management](https://omnidim.io/api-management):
 
@@ -55,3 +57,7 @@ omnidim bulk-calls create --help
 | 4 | A delete was not confirmed |
 
 If something looks wrong, run `omnidim doctor`.
+
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report a security problem as [SECURITY.md](SECURITY.md) describes.
