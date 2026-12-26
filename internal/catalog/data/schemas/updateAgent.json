@@ -1424,6 +1424,44 @@
    },
    "description": "Side effects that fire once the call ends: email, webhook, Omni CRM,\nCloud WhatsApp, a workflow, Google Sheets, Slack, Salesforce, HubSpot\nor Zoho Bigin."
   },
+  "pre_call": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "inputs": {
+     "type": [
+      "object"
+     ],
+     "allows_unknown_fields": true,
+     "description": "What each API input gets: `{\"from\": \"caller\"}` (their number), `{\"from\": \"called\"}` or `{\"value\": \"text\"}`. Inputs named like a phone number get the caller's number anyway."
+    },
+    "integration_id": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "A Custom API that finds a customer by phone number. Required to turn it on. Runs on every incoming call, so it must only read data."
+    },
+    "unknown_caller_welcome": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Said instead of `welcome_message` when one of its variables has no value. Use no variables here."
+    },
+    "variables": {
+     "type": [
+      "object"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Variable to reply path: `{\"name\": \"customer.name\"}` fills `{{name}}`. Skip it when the names match."
+    }
+   },
+   "description": "Looks up an incoming caller in your API before the agent speaks, to fill `{{variables}}` in its welcome and instructions. An update keeps keys you leave out; `null` removes it all. Turned on per account."
+  },
   "screening_detection_enabled": {
    "type": [
     "boolean"
