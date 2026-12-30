@@ -1,6 +1,6 @@
 {
  "spec_version": "1.0",
- "spec_sha256": "29c89ca4d34ca72f56ab26a638cfecae92a59a52e624cdd632a0b2411ae9a73f",
+ "spec_sha256": "376becf0baefedb936d34beca5fdaad4917b9d67c98679479ca1ea7b0630671e",
  "operations": [
   {
    "id": "getAccountBalance",
@@ -341,6 +341,12 @@
      "description": "Side effects that fire once the call ends: email, webhook, Omni CRM,\nCloud WhatsApp, a workflow, Google Sheets, Slack, Salesforce, HubSpot\nor Zoho Bigin."
     },
     {
+     "name": "pre_call",
+     "in": "body",
+     "type": "object",
+     "description": "Looks up an incoming caller in your API before the agent speaks, to fill `{{variables}}` in its welcome and instructions. An update keeps keys you leave out; `null` removes it all. On Jump Starter, Growth and Reseller plans. See Set up with code."
+    },
+    {
      "name": "screening_detection_enabled",
      "in": "body",
      "type": "boolean",
@@ -435,6 +441,7 @@
     "user_name",
     "organization_id",
     "welcome_message",
+    "pre_call",
     "is_welcome_message_dynamic",
     "is_welcome_message_interruption",
     "is_interruption_allowed",
@@ -612,6 +619,12 @@
      "in": "body",
      "type": "object",
      "description": "Side effects that fire once the call ends: email, webhook, Omni CRM,\nCloud WhatsApp, a workflow, Google Sheets, Slack, Salesforce, HubSpot\nor Zoho Bigin."
+    },
+    {
+     "name": "pre_call",
+     "in": "body",
+     "type": "object",
+     "description": "Looks up an incoming caller in your API before the agent speaks, to fill `{{variables}}` in its welcome and instructions. An update keeps keys you leave out; `null` removes it all. On Jump Starter, Growth and Reseller plans. See Set up with code."
     },
     {
      "name": "screening_detection_enabled",
@@ -1775,6 +1788,12 @@
    "read_only": true,
    "fields": [
     {
+     "name": "user_id",
+     "in": "query",
+     "type": "integer",
+     "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+    },
+    {
      "name": "q",
      "in": "query",
      "type": "string",
@@ -1794,12 +1813,6 @@
      "in": "query",
      "type": "integer",
      "description": "How many callers to skip."
-    },
-    {
-     "name": "user_id",
-     "in": "query",
-     "type": "integer",
-     "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
     }
    ],
    "response_fields": [
@@ -1922,6 +1935,12 @@
    "description": "Create a bulk-call campaign.\n\nOnly `name`, `phone_number_id` and a `contact_list` are needed to dial a\nlist now. Every other field adds one behavior: drafts, rotation, filtering,\nscheduling, retries or dynamic feeding.\n\nThe guide below the field reference shows each behavior with a working\nrequest, every refusal message with its fix, and the endpoints that operate\na running campaign.",
    "content_type": "application/json",
    "fields": [
+    {
+     "name": "Idempotency-Key",
+     "in": "header",
+     "type": "string",
+     "description": "Your own unique key for this campaign, for example a fresh UUID.\nSend the same key when you retry. If the first request already\ncreated the campaign, you get that campaign back instead of a second\none, so nobody is called twice. The same key with a different request\nbody is refused. Keys are kept for 24 hours."
+    },
     {
      "name": "bot_id",
      "in": "body",
@@ -2380,6 +2399,13 @@
      "in": "body",
      "type": "integer",
      "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+    },
+    {
+     "name": "working_days",
+     "in": "body",
+     "type": "array",
+     "item_type": "string",
+     "description": "Weekdays the campaign may call on, in the calling window's\ntimezone. On other days it pauses, then resumes by itself on\nthe next working day. Leaving a day out needs both\n`enable_daily_hard_stop` and `enable_daily_auto_start` on.\nHours that run past midnight belong to the day they began.\nOmit to keep the saved days. Turning either switch off\nsets every day again."
     }
    ],
    "response_fields": [
@@ -3134,6 +3160,7 @@
     "started_by",
     "call_request_id",
     "custom_variables",
+    "pre_call_result",
     "metadata",
     "bulk_call_id",
     "bulk_call_name",
@@ -3207,6 +3234,7 @@
     "started_by",
     "call_request_id",
     "custom_variables",
+    "pre_call_result",
     "metadata",
     "bulk_call_id",
     "bulk_call_name",
@@ -3570,7 +3598,7 @@
    "path": "/integrations/custom-api",
    "tag": "Integrations",
    "title": "Create custom API integration",
-   "description": "Save a call to your own HTTP endpoint as an integration.\n\nAttach it to an agent with `attachAgentIntegration`. The agent calls the\nendpoint during a call when the conversation needs it, then uses the\nresponse in its reply. The agent fills parameters marked `isLLMGenerated`\nfrom the conversation.",
+   "description": "Save a call to your own HTTP endpoint as an integration.\n\nAttach it to an agent with `attachAgentIntegration`. The agent calls the\nendpoint during a call when the conversation needs it, then uses the\nresponse in its reply. The agent fills parameters marked `isLLMGenerated`\nfrom the conversation.\n\nTo look up callers before the agent speaks, do not attach it. Send its id as\n`pre_call.integration_id` when you create or update the agent.",
    "content_type": "application/json",
    "fields": [
     {
@@ -4127,7 +4155,7 @@
    "path": "/phone_number/import",
    "tag": "Phone numbers",
    "title": "Import phone number",
-   "description": "Import a number you already own, from any provider.\n\nSend the `provider`, the `phone_number`, and the provider's own details\nin an object with the provider's name. `GET /providers/phone_numbers`\nlists every provider with its fields and where to find each one.\n\nRingCentral, Voicelink, Vobiz and `sip` need SIP trunking on your\naccount. A RingCentral import waits for RingCentral to accept the\ndetails, so allow 90 seconds before you time out.",
+   "description": "Import a number you already own, from any provider.\n\nSend the `provider`, the `phone_number`, and the provider's own details\nin an object with the provider's name. `GET /providers/phone_numbers`\nlists every provider with its fields and where to find each one.\n\nRingCentral, Voicelink, Vobiz, Telnyx and `sip` need SIP trunking on your\naccount. A RingCentral import waits for RingCentral to accept the\ndetails, so allow 90 seconds before you time out.",
    "content_type": "application/json",
    "fields": [
     {
@@ -4166,6 +4194,7 @@
       "ringcentral",
       "voicelink",
       "vobiz",
+      "telnyx",
       "sip"
      ],
      "description": "Who the number is with. Use `sip` for any provider that has no name of its own here."
@@ -4181,6 +4210,12 @@
      "in": "body",
      "type": "object",
      "description": "Send this when `provider` is `sip`."
+    },
+    {
+     "name": "telnyx",
+     "in": "body",
+     "type": "object",
+     "description": "Send this when `provider` is `telnyx`."
     },
     {
      "name": "twilio",
@@ -4733,7 +4768,13 @@
    "tag": "Providers",
    "title": "List all providers",
    "description": "Comprehensive response with services and voices in one payload.",
-   "read_only": true
+   "read_only": true,
+   "response_fields": [
+    "services",
+    "voices",
+    "total_services",
+    "total_voices"
+   ]
   },
   {
    "id": "listLLMProviders",
@@ -5213,7 +5254,7 @@
    "path": "/reseller/identity",
    "tag": "Reseller identity",
    "title": "Get brand identity",
-   "description": "Read your brand and custom email server settings.\n\nYour client organizations see the brand: your brand name on their emails and\nin their verification calls. Your own emails do not change.\n\nWho may call: a key whose user is the owner or an admin of a reseller\norganization. Any other user gets `403`.\n\n`has_identity` is `false` and `identity` is `{}` until the first save. `smtp` never contains the password. `can_use_brand_identity` is `false` for an account that cannot hold a brand, such as one that already holds another organization's configuration. That account can read, but every write returns `403`.\n\nErrors: `401` for a missing or invalid key. `403` when the user is not the\nowner or an admin. `500` for a server error.",
+   "description": "Read your brand and custom email server settings.\n\nYour client organizations see the brand: your brand name on their emails and\nin their verification calls. Your own emails do not change.\n\nWho may call: a key whose user is the owner of a reseller organization, or\na teammate with Manage reseller. Any other user gets `403`.\n\n`has_identity` is `false` and `identity` is `{}` until the first save. `smtp` never contains the password. `can_use_brand_identity` is `false` for an account that cannot hold a brand, such as one that already holds another organization's configuration. That account can read, but every write returns `403`.\n\nErrors: `401` for a missing or invalid key. `403` when the user is not the\nowner or a teammate with Manage reseller. `500` for a server error.",
    "read_only": true,
    "response_fields": [
     "success",
@@ -6107,6 +6148,12 @@
      "description": "A name for the key. Must be unique among that user's keys."
     },
     {
+     "name": "read_only",
+     "in": "body",
+     "type": "boolean",
+     "description": "`true` makes a key that can read but not change anything. Must be a JSON boolean. It cannot be changed later."
+    },
+    {
      "name": "user_id",
      "in": "body",
      "type": "integer",
@@ -6119,7 +6166,8 @@
     "user_id",
     "api_key_id",
     "name",
-    "api_key"
+    "api_key",
+    "read_only"
    ]
   },
   {
@@ -7758,12 +7806,7 @@
     {
      "name": "active",
      "in": "query",
-     "type": "string",
-     "enum": [
-      "true",
-      "false",
-      "all"
-     ],
+     "type": "any",
      "description": "`true` for active only, `false` for lifted only, `all` for both."
     },
     {
@@ -8572,6 +8615,12 @@
      "description": "Id of the workflow."
     },
     {
+     "name": "user_id",
+     "in": "query",
+     "type": "integer",
+     "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
+    },
+    {
      "name": "state",
      "in": "query",
      "type": "string",
@@ -8595,12 +8644,6 @@
      "in": "query",
      "type": "integer",
      "description": "How many runs to return."
-    },
-    {
-     "name": "user_id",
-     "in": "query",
-     "type": "integer",
-     "description": "Reseller keys only: act as one of your clients by its user id. Omit\nit to act on your own account.\nHow acting for a client works."
     }
    ],
    "response_fields": [
