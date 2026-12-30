@@ -70,6 +70,7 @@ type Schema struct {
 	AllowsUnknownFields bool               `json:"allows_unknown_fields,omitempty"`
 	Description         string             `json:"description,omitempty"`
 	Order               []string           `json:"-"`
+	Values              *Schema            `json:"-"`
 }
 
 type Catalog struct {

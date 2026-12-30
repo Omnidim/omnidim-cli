@@ -240,16 +240,20 @@ func onlyList(op catalog.Operation, schema *catalog.Schema) string {
 	if _, hasID := schema.Properties["id"]; hasID || op.Method != "GET" {
 		return ""
 	}
-	var lists []string
+	var collections []string
 	for _, name := range schema.Order {
-		if items := schema.Properties[name].Items; items != nil && len(items.Properties) > 0 {
-			lists = append(lists, name)
+		if property := schema.Properties[name]; holdsRecords(property) || holdsRecords(property.Values) {
+			collections = append(collections, name)
 		}
 	}
-	if len(lists) != 1 {
+	if len(collections) != 1 || schema.Properties[collections[0]].Items == nil {
 		return ""
 	}
-	return lists[0]
+	return collections[0]
+}
+
+func holdsRecords(schema *catalog.Schema) bool {
+	return schema != nil && schema.Items != nil && len(schema.Items.Properties) > 0
 }
 
 func markSingleRecords(operations []catalog.Operation) {
@@ -327,6 +331,7 @@ func (s spec) schema(value any, trail []string) *catalog.Schema {
 		out.AllowsUnknownFields = extra
 	case node:
 		out.AllowsUnknownFields = true
+		out.Values = s.schema(extra, trail)
 	}
 	parts, _ := raw["allOf"].([]any)
 	for _, part := range parts {
@@ -356,6 +361,9 @@ func merge(into, from *catalog.Schema) {
 	}
 	if into.Items == nil {
 		into.Items = from.Items
+	}
+	if into.Values == nil {
+		into.Values = from.Values
 	}
 	into.Required = append(into.Required, from.Required...)
 	into.AnyOf = append(into.AnyOf, from.AnyOf...)
