@@ -67,3 +67,50 @@ paths:
 		t.Fatal("two operations share a command")
 	}
 }
+
+const beside = `
+paths:
+  /providers/all:
+    get:
+      tags: [Providers]
+      operationId: listAllProviders
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  services:
+                    type: object
+                    additionalProperties: {type: array, items: {type: object, properties: {id: {type: integer}}}}
+                  voices: {type: array, items: {type: object, properties: {id: {type: integer}}}}
+                  total_voices: {type: integer}
+  /voices:
+    get:
+      tags: [Providers]
+      operationId: listVoices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                properties:
+                  voices: {type: array, items: {type: object, properties: {id: {type: integer}}}}
+                  filters_applied: {type: object, additionalProperties: true}
+                  total_records: {type: integer}
+`
+
+func TestAReplyWithTwoCollectionsKeepsEveryTopLevelField(t *testing.T) {
+	built, _, err := build([]byte(beside))
+	if err != nil {
+		t.Fatal(err)
+	}
+	all, _ := built.Find("listAllProviders")
+	if want := []string{"services", "voices", "total_voices"}; all.List != "" || !slices.Equal(all.ResponseFields, want) {
+		t.Fatalf("list %q fields %v, want no list and fields %v", all.List, all.ResponseFields, want)
+	}
+	voices, _ := built.Find("listVoices")
+	if voices.List != "voices" {
+		t.Fatalf("list %q, want the records beside a plain object to stay the list", voices.List)
+	}
+}
