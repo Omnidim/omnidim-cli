@@ -153,6 +153,26 @@
      "allows_unknown_fields": true,
      "description": "Retry attempts, 1 to 10. With `retry_steps` it is\nignored: the number of steps is the number of retries.\nWith the deprecated schedule fields, it is how many\nsteps they become. To disable retries omit it and leave\n`auto_retry` false; never send `0`."
     },
+    "retry_on": {
+     "type": [
+      "array"
+     ],
+     "items": {
+      "type": [
+       "string"
+      ],
+      "enum": [
+       "no-answer",
+       "busy",
+       "failed",
+       "cancelled",
+       "voicemail_detected"
+      ],
+      "allows_unknown_fields": true
+     },
+     "allows_unknown_fields": true,
+     "description": "Which call outcomes auto retry calls again."
+    },
     "retry_schedule_days": {
      "type": [
       "integer"

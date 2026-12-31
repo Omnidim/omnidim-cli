@@ -258,7 +258,7 @@
          "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Send a Cloud WhatsApp template message after the call."
       },
       "email": {
        "type": [
@@ -470,7 +470,7 @@
          "description": "The tab to append to. Defaults to `Sheet1`."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Append the call to a Google Sheet. Sending this key replaces the\nagent's Google Sheets actions; leaving it out keeps them."
       },
       "hubspot": {
        "type": [
@@ -576,7 +576,7 @@
          "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Create a HubSpot record from the call. Sends a fixed set of\nfields for the object, so it takes no `extracted_variables`.\nSending this key replaces the agent's HubSpot actions; leaving\nit out keeps them."
       },
       "omni_crm": {
        "type": [
@@ -662,7 +662,7 @@
          "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Save the call to Omni CRM."
       },
       "salesforce": {
        "type": [
@@ -803,7 +803,7 @@
          "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Create or update a Salesforce record from the call. Sends a\nfixed set of fields for the object, so it takes no\n`extracted_variables`. Sending this key replaces the agent's\nSalesforce actions; leaving it out keeps them."
       },
       "slack": {
        "type": [
@@ -910,7 +910,7 @@
          "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Post the call to a Slack channel. Sending this key replaces the\nagent's Slack actions; leaving it out keeps them."
       },
       "webhook": {
        "type": [
@@ -1096,7 +1096,7 @@
          "description": "The id of the workflow to run."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Trigger a workflow after the call."
       },
       "zoho_bigin": {
        "type": [
@@ -1210,7 +1210,7 @@
          "description": "Update a matching contact with what the call captured. Defaults to true."
         }
        },
-       "description": "Settings every post-call channel shares."
+       "description": "Log the call in Zoho Bigin. Sending this key replaces the\nagent's Zoho Bigin actions; leaving it out keeps them."
       }
      },
      "description": "Post-call actions for this session only, in the same shape\nas `post_call_actions` on agent create. Email and webhook\nonly. They replace the agent's own post-call actions for\nthis session. Items that cannot be used are skipped and\nlisted in `post_call_actions_ignored`."

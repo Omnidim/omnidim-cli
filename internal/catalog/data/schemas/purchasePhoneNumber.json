@@ -38,7 +38,7 @@
  },
  "required": [
   "region",
-  "carrier",
-  "phone_number"
+  "phone_number",
+  "carrier"
  ]
 }

@@ -10,6 +10,13 @@
    "allows_unknown_fields": true,
    "description": "A name for the key. Must be unique among that user's keys."
   },
+  "read_only": {
+   "type": [
+    "boolean"
+   ],
+   "allows_unknown_fields": true,
+   "description": "`true` makes a key that can read but not change anything. Must be a JSON boolean. It cannot be changed later."
+  },
   "user_id": {
    "type": [
     "integer"

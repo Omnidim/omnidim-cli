@@ -90,6 +90,7 @@
     "ringcentral",
     "voicelink",
     "vobiz",
+    "telnyx",
     "sip"
    ],
    "allows_unknown_fields": true,
@@ -197,6 +198,32 @@
     "host"
    ],
    "description": "Send this when `provider` is `sip`."
+  },
+  "telnyx": {
+   "type": [
+    "object"
+   ],
+   "properties": {
+    "api_key": {
+     "type": [
+      "string"
+     ],
+     "format": "password",
+     "allows_unknown_fields": true,
+     "description": "API key, from API Keys in the Telnyx portal."
+    },
+    "move": {
+     "type": [
+      "boolean"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Send true to take over a number that another connection or app in your Telnyx account uses today."
+    }
+   },
+   "required": [
+    "api_key"
+   ],
+   "description": "Send this when `provider` is `telnyx`."
   },
   "twilio": {
    "type": [

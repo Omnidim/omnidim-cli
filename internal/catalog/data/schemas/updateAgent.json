@@ -467,7 +467,7 @@
        "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Send a Cloud WhatsApp template message after the call."
     },
     "email": {
      "type": [
@@ -679,7 +679,7 @@
        "description": "The tab to append to. Defaults to `Sheet1`."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Append the call to a Google Sheet. Sending this key replaces the\nagent's Google Sheets actions; leaving it out keeps them."
     },
     "hubspot": {
      "type": [
@@ -785,7 +785,7 @@
        "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Create a HubSpot record from the call. Sends a fixed set of\nfields for the object, so it takes no `extracted_variables`.\nSending this key replaces the agent's HubSpot actions; leaving\nit out keeps them."
     },
     "omni_crm": {
      "type": [
@@ -871,7 +871,7 @@
        "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Save the call to Omni CRM."
     },
     "salesforce": {
      "type": [
@@ -1012,7 +1012,7 @@
        "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Create or update a Salesforce record from the call. Sends a\nfixed set of fields for the object, so it takes no\n`extracted_variables`. Sending this key replaces the agent's\nSalesforce actions; leaving it out keeps them."
     },
     "slack": {
      "type": [
@@ -1119,7 +1119,7 @@
        "description": "Call outcomes that fire this action. Omit to use the default\n(`completed`, `voicemail_detected`)."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Post the call to a Slack channel. Sending this key replaces the\nagent's Slack actions; leaving it out keeps them."
     },
     "webhook": {
      "type": [
@@ -1305,7 +1305,7 @@
        "description": "The id of the workflow to run."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Trigger a workflow after the call."
     },
     "zoho_bigin": {
      "type": [
@@ -1419,10 +1419,48 @@
        "description": "Update a matching contact with what the call captured. Defaults to true."
       }
      },
-     "description": "Settings every post-call channel shares."
+     "description": "Log the call in Zoho Bigin. Sending this key replaces the\nagent's Zoho Bigin actions; leaving it out keeps them."
     }
    },
    "description": "Side effects that fire once the call ends: email, webhook, Omni CRM,\nCloud WhatsApp, a workflow, Google Sheets, Slack, Salesforce, HubSpot\nor Zoho Bigin."
+  },
+  "pre_call": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "properties": {
+    "inputs": {
+     "type": [
+      "object"
+     ],
+     "allows_unknown_fields": true,
+     "description": "What each API input gets: `{\"from\": \"caller\"}` (their number), `{\"from\": \"called\"}` or `{\"value\": \"text\"}`. Inputs named like a phone number get the caller's number anyway."
+    },
+    "integration_id": {
+     "type": [
+      "integer"
+     ],
+     "allows_unknown_fields": true,
+     "description": "A Custom API that finds a customer by phone number. Required to turn it on. Runs on every incoming call, so it must only read data."
+    },
+    "unknown_caller_welcome": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Said instead of `welcome_message` when one of its variables has no value. Use no variables here."
+    },
+    "variables": {
+     "type": [
+      "object"
+     ],
+     "allows_unknown_fields": true,
+     "description": "Variable to reply path: `{\"name\": \"customer.name\"}` fills `{{name}}`. Skip it when the names match."
+    }
+   },
+   "description": "Looks up an incoming caller in your API before the agent speaks, to fill `{{variables}}` in its welcome and instructions. An update keeps keys you leave out; `null` removes it all. On Jump Starter, Growth and Reseller plans. See Set up with code."
   },
   "screening_detection_enabled": {
    "type": [
